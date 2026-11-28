@@ -4,8 +4,9 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.LinkedHashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -13,7 +14,6 @@ import java.util.function.Consumer;
 import jakarta.enterprise.context.Dependent;
 import jakarta.enterprise.inject.Any;
 import jakarta.enterprise.inject.Default;
-import jakarta.enterprise.inject.UnsatisfiedResolutionException;
 import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.enterprise.util.TypeLiteral;
@@ -25,15 +25,11 @@ import io.quarkus.agroal.DataSource.DataSourceLiteral;
 import io.quarkus.arc.ArcContainer;
 import io.quarkus.arc.InjectableBean;
 import io.quarkus.arc.InstanceHandle;
+import io.quarkus.arc.impl.InstanceImpl;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 
 /**
  * Datasource-aware CDI bean lookup context for Jimmer SQL clients and SPI providers.
- * <p>
- * All lookups resolve metadata through {@link BeanManager} and obtain isolated instances via
- * {@link ArcContainer#instance(InjectableBean)} without retaining references in the global container
- * {@code Instance} context. Callers that own a client lifecycle may supply a {@code dependentConsumer}
- * to receive {@code @Dependent} handles for later disposal.
  */
 public final class SqlClientBeans {
 
@@ -45,7 +41,7 @@ public final class SqlClientBeans {
 
     private final DataSourceLiteral dataSourceQualifier;
 
-    private final Consumer<InstanceHandle<?>> dependentConsumer;
+    private final Consumer<Runnable> dependentConsumer;
 
     SqlClientBeans(ArcContainer container, @Nullable String dataSourceName) {
         this(container, dataSourceName, ignored -> {
@@ -55,7 +51,7 @@ public final class SqlClientBeans {
     SqlClientBeans(
             ArcContainer container,
             @Nullable String dataSourceName,
-            Consumer<InstanceHandle<?>> dependentConsumer) {
+            Consumer<Runnable> dependentConsumer) {
         this.container = Objects.requireNonNull(container, "container must not be null");
         this.beanManager = container.beanManager();
         this.dataSourceName = dataSourceName != null ? dataSourceName : DataSourceUtil.DEFAULT_DATASOURCE_NAME;
@@ -79,12 +75,7 @@ public final class SqlClientBeans {
         Annotation qualifier = DataSourceUtil.isDefault(dataSourceName)
                 ? Default.Literal.INSTANCE
                 : dataSourceQualifier;
-        Bean<?> resolved = beanManager.resolve(getBeans(type, qualifier));
-        if (resolved == null) {
-            throw new UnsatisfiedResolutionException(
-                    "No bean found for required type [" + type.getName() + "] and qualifier [" + qualifier + "]");
-        }
-        return Objects.requireNonNull(instantiate(resolved));
+        return get(InstanceImpl.forGlobalEntrypoint(type, Set.of(qualifier)));
     }
 
     <T> List<T> matching(Class<T> type) {
@@ -104,31 +95,24 @@ public final class SqlClientBeans {
     }
 
     public <T> @Nullable T optionalAny(Class<T> type) {
-        Bean<?> resolved = beanManager.resolve(getBeans(type, Any.Literal.INSTANCE));
-        return resolved != null ? instantiate(resolved) : null;
+        return select(type, Any.Literal.INSTANCE);
     }
 
     public <T> T named(Class<T> expectedType, String ref) {
         return named(expectedType, ref, null);
     }
 
-    @SuppressWarnings("unchecked")
     public <T> T named(Class<T> expectedType, String ref, @Nullable Consumer<String> errorLogger) {
-        Bean<?> resolved = beanManager.resolve(getBeans(ref));
-        Object instance = null;
-        if (resolved != null) {
-            InjectableBean<Object> injectableBean = (InjectableBean<Object>) resolved;
-            InstanceHandle<Object> handle = container.instance(injectableBean);
-            instance = handle.get();
-            if (expectedType.isInstance(instance)) {
-                if (injectableBean.getScope() == Dependent.class) {
-                    dependentConsumer.accept(handle);
-                }
-                return expectedType.cast(instance);
+        InstanceHandle<Object> handle = container.instance(ref);
+        Object instance = handle.isAvailable() ? handle.get() : null;
+        if (expectedType.isInstance(instance)) {
+            if (handle.getBean().getScope() == Dependent.class) {
+                dependentConsumer.accept(handle::destroy);
             }
-            if (instance != null && injectableBean.getScope() == Dependent.class) {
-                handle.destroy();
-            }
+            return expectedType.cast(instance);
+        }
+        if (instance != null && handle.getBean().getScope() == Dependent.class) {
+            handle.destroy();
         }
         String message = instance == null
                 ? "Cannot resolve a Quarkus bean named \"" + ref + "\""
@@ -141,44 +125,42 @@ public final class SqlClientBeans {
     }
 
     <T> @Nullable T resolve(Class<T> type, Annotation... candidateQualifiers) {
-        Set<Bean<?>> candidates = new LinkedHashSet<>();
+        Map<Bean<?>, Annotation> matchedQualifiers = new LinkedHashMap<>();
         for (Annotation qualifier : candidateQualifiers) {
-            candidates.addAll(getBeans(type, qualifier));
+            for (Bean<?> bean : beanManager.getBeans(type, qualifier)) {
+                if (!(bean instanceof InjectableBean<?> injectable && injectable.isSuppressed())) {
+                    matchedQualifiers.putIfAbsent(bean, qualifier);
+                }
+            }
         }
-        // Resolve the combined qualifier sets through ArC, including DefaultBean and alternative priorities.
-        // Instantiate only the selected bean so unselected beans remain uninitialized.
-        Bean<?> selected = beanManager.resolve(candidates);
-        return selected != null ? instantiate(selected) : null;
+        // Resolve the combined qualifier sets through ArC, then instantiate only the winner.
+        Bean<?> selected = beanManager.resolve(matchedQualifiers.keySet());
+        return selected != null ? select(type, matchedQualifiers.get(selected)) : null;
     }
 
     private <T> @Nullable T optional(Type requiredType) {
-        Set<Bean<?>> candidates = getBeans(requiredType, dataSourceQualifier);
-        if (candidates.isEmpty()) {
-            candidates = getBeans(requiredType, Default.Literal.INSTANCE);
-        }
-        Bean<?> resolved = beanManager.resolve(candidates);
-        return resolved != null ? instantiate(resolved) : null;
+        InstanceImpl<T> qualified = InstanceImpl.forGlobalEntrypoint(requiredType, Set.of(dataSourceQualifier));
+        return !qualified.isUnsatisfied() ? get(qualified) : select(requiredType);
     }
 
-    private Set<Bean<?>> getBeans(Type requiredType, Annotation... qualifiers) {
-        return filterActiveCandidates(beanManager.getBeans(requiredType, qualifiers));
+    private <T> @Nullable T select(Type requiredType, Annotation... qualifiers) {
+        InstanceImpl<T> instance = InstanceImpl.forGlobalEntrypoint(requiredType, Set.of(qualifiers));
+        return instance.isUnsatisfied() ? null : get(instance);
     }
 
-    private Set<Bean<?>> getBeans(String name) {
-        return filterActiveCandidates(beanManager.getBeans(name));
-    }
-
-    private static Set<Bean<?>> filterActiveCandidates(Set<Bean<?>> matches) {
-        if (matches.isEmpty()) {
-            return Set.of();
-        }
-        Set<Bean<?>> candidates = new LinkedHashSet<>(matches.size());
-        for (Bean<?> bean : matches) {
-            if (!(bean instanceof InjectableBean<?> injectable && injectable.isSuppressed())) {
-                candidates.add(bean);
+    private <T> T get(InstanceImpl<T> instance) {
+        try {
+            T value = instance.get();
+            if (value != null && instance.hasDependentInstances()) {
+                dependentConsumer.accept(instance::destroy);
+            } else {
+                instance.destroy();
             }
+            return value;
+        } catch (RuntimeException | Error ex) {
+            instance.destroy();
+            throw ex;
         }
-        return candidates;
     }
 
     private <T> void collectMatching(
@@ -187,26 +169,18 @@ public final class SqlClientBeans {
             List<T> destination) {
         for (InstanceHandle<T> handle : handles) {
             InjectableBean<T> bean = handle.getBean();
-            // Inspect qualifiers before instantiation: unrelated datasource beans must not be instantiated.
+            // Inspect qualifiers before get(): unrelated datasource beans must not be instantiated.
             if (bean.getQualifiers().stream()
                     .noneMatch(q -> q instanceof DataSource ds && !dataSourceName.equals(ds.value()))
                     && seen.add(bean)) {
-                T value = instantiate(bean);
+                T value = handle.get();
                 if (value != null) {
+                    if (bean.getScope() == Dependent.class) {
+                        dependentConsumer.accept(handle::destroy);
+                    }
                     destination.add(value);
                 }
             }
         }
-    }
-
-    @SuppressWarnings("unchecked")
-    private <T> @Nullable T instantiate(Bean<?> bean) {
-        InjectableBean<T> injectableBean = (InjectableBean<T>) bean;
-        InstanceHandle<T> handle = container.instance(injectableBean);
-        T instance = handle.get();
-        if (instance != null && injectableBean.getScope() == Dependent.class) {
-            dependentConsumer.accept(handle);
-        }
-        return instance;
     }
 }
