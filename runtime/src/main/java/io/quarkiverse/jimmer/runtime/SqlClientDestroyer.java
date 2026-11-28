@@ -10,7 +10,6 @@ import org.jetbrains.annotations.Nullable;
 
 import io.quarkus.arc.Arc;
 import io.quarkus.arc.BeanDestroyer;
-import io.quarkus.arc.InstanceHandle;
 import io.quarkus.arc.SyntheticCreationalContext;
 
 /**
@@ -86,22 +85,22 @@ public final class SqlClientDestroyer implements BeanDestroyer<Object> {
 
     private static final class DependentHandles {
 
-        private Deque<InstanceHandle<?>> stack = new ArrayDeque<>();
+        private Deque<Runnable> stack = new ArrayDeque<>();
 
-        private void track(InstanceHandle<?> handle) {
+        private void track(Runnable destroy) {
             synchronized (this) {
                 if (stack != null) {
-                    stack.push(handle);
+                    stack.push(destroy);
                     return;
                 }
             }
             // A lazy provider can finish resolving a bean while the client is being destroyed.
-            handle.destroy();
+            destroy.run();
             throw new IllegalStateException("The SQL client has already been destroyed");
         }
 
         private void close() {
-            Deque<InstanceHandle<?>> handles;
+            Deque<Runnable> handles;
             synchronized (this) {
                 handles = stack;
                 stack = null;
@@ -110,9 +109,9 @@ public final class SqlClientDestroyer implements BeanDestroyer<Object> {
                 return;
             }
             Throwable failure = null;
-            for (InstanceHandle<?> handle : handles) {
+            for (Runnable destroy : handles) {
                 try {
-                    handle.destroy();
+                    destroy.run();
                 } catch (RuntimeException | Error ex) {
                     if (failure == null) {
                         failure = ex;
