@@ -94,6 +94,10 @@ public final class SqlClientBeans {
         return result;
     }
 
+    public boolean hasAny(Class<?> type) {
+        return !container.select(type, Any.Literal.INSTANCE).isUnsatisfied();
+    }
+
     public <T> @Nullable T optionalAny(Class<T> type) {
         return select(type, Any.Literal.INSTANCE);
     }
