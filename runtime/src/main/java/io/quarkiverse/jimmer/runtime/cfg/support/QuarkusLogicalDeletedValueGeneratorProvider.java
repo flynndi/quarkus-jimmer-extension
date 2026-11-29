@@ -22,8 +22,9 @@ public class QuarkusLogicalDeletedValueGeneratorProvider implements LogicalDelet
     @Override
     public LogicalDeletedValueGenerator<?> get(Class<LogicalDeletedValueGenerator<?>> type, JSqlClient sqlClient)
             throws Exception {
-        LogicalDeletedValueGenerator<?> generator = beans.optionalAny(type);
-        return generator != null ? generator : LogicalDeletedValueGeneratorProvider.super.get(type, sqlClient);
+        return beans.hasAny(type)
+                ? beans.optionalAny(type)
+                : LogicalDeletedValueGeneratorProvider.super.get(type, sqlClient);
     }
 
     @Override

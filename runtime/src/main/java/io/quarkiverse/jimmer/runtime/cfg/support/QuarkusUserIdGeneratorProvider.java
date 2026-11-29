@@ -21,8 +21,7 @@ public class QuarkusUserIdGeneratorProvider extends DefaultUserIdGeneratorProvid
 
     @Override
     public UserIdGenerator<?> get(Class<UserIdGenerator<?>> type, JSqlClient sqlClient) throws Exception {
-        UserIdGenerator<?> generator = beans.optionalAny(type);
-        return generator != null ? generator : super.get(type, sqlClient);
+        return beans.hasAny(type) ? beans.optionalAny(type) : super.get(type, sqlClient);
     }
 
     @Override
