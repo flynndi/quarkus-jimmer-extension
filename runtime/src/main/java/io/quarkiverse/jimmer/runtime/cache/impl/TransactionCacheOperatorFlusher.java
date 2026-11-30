@@ -21,8 +21,7 @@ import jakarta.transaction.Transactional;
 
 import org.babyfish.jimmer.sql.cache.TransactionCacheOperator;
 import org.babyfish.jimmer.sql.event.DatabaseEvent;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jboss.logging.Logger;
 
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.All;
@@ -32,7 +31,7 @@ import io.quarkus.datasource.common.runtime.DataSourceUtil;
 @ApplicationScoped
 public class TransactionCacheOperatorFlusher {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(TransactionCacheOperatorFlusher.class);
+    private static final Logger LOG = Logger.getLogger(TransactionCacheOperatorFlusher.class);
 
     private final List<InstanceHandle<TransactionCacheOperator>> operatorHandles;
 
@@ -157,7 +156,7 @@ public class TransactionCacheOperatorFlusher {
                     flush(sources);
                 } catch (RuntimeException | Error ex) {
                     // A cache deletion failure cannot undo the business commit; its flush transaction rolls back.
-                    LOGGER.warn("Transaction committed but cache invalidation failed; pending records require a later retry",
+                    LOG.warn("Transaction committed but cache invalidation failed; pending records require a later retry",
                             ex);
                 }
             }
