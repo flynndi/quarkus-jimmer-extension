@@ -1,9 +1,6 @@
 package io.quarkiverse.jimmer.runtime;
 
 import java.util.Collection;
-import java.util.Collections;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -24,7 +21,6 @@ import org.babyfish.jimmer.sql.di.UserIdGeneratorProvider;
 import org.babyfish.jimmer.sql.dialect.DefaultDialect;
 import org.babyfish.jimmer.sql.dialect.Dialect;
 import org.babyfish.jimmer.sql.filter.Filter;
-import org.babyfish.jimmer.sql.kt.KSqlClient;
 import org.babyfish.jimmer.sql.kt.cfg.KCustomizer;
 import org.babyfish.jimmer.sql.kt.cfg.KCustomizerKt;
 import org.babyfish.jimmer.sql.kt.cfg.KInitializer;
@@ -65,22 +61,13 @@ import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkiverse.jimmer.runtime.util.JimmerJsonCodecs;
 import io.quarkus.agroal.DataSource.DataSourceLiteral;
 import io.quarkus.arc.ArcContainer;
-import io.quarkus.arc.BeanDestroyer;
-import io.quarkus.arc.InstanceHandle;
-import io.quarkus.arc.SyntheticCreationalContext;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Constructs Jimmer SQL clients for both synthetic CDI beans and programmatic {@link SqlClients} entry points.
- * <p>
- * CDI scope is configured at build time when Jimmer is enabled, which is why this class carries no scope annotation.
  */
-public class QuarkusSqlClientFactory {
-
-    // Providers can acquire dependent beans after the client has been created.
-    static final Map<JSqlClientImplementor, Runnable> CLIENT_CLEANUPS = Collections
-            .synchronizedMap(new IdentityHashMap<>());
+final class QuarkusSqlClientFactory {
 
     private final JimmerRuntimeConfig runtimeConfig;
 
@@ -88,28 +75,13 @@ public class QuarkusSqlClientFactory {
 
     private final QuarkusEventDispatcher eventDispatcher;
 
-    public QuarkusSqlClientFactory(
+    QuarkusSqlClientFactory(
             JimmerRuntimeConfig runtimeConfig,
             JimmerBuildTimeConfig buildTimeConfig,
             QuarkusEventDispatcher eventDispatcher) {
         this.runtimeConfig = Objects.requireNonNull(runtimeConfig, "runtimeConfig must not be null");
         this.buildTimeConfig = Objects.requireNonNull(buildTimeConfig, "buildTimeConfig must not be null");
         this.eventDispatcher = Objects.requireNonNull(eventDispatcher, "eventDispatcher must not be null");
-    }
-
-    static QuarkusSqlClientFactory resolve(ArcContainer container) {
-        Objects.requireNonNull(container, "container must not be null");
-        InstanceHandle<QuarkusSqlClientFactory> handle = container.instance(QuarkusSqlClientFactory.class);
-        if (handle.isAvailable()) {
-            return handle.get();
-        }
-        // When quarkus.jimmer.enabled=false, synthetic beans are skipped while manual SqlClients remain usable.
-        JimmerRuntimeConfig runtimeConfig = container.select(JimmerRuntimeConfig.class).get();
-        JimmerBuildTimeConfig buildTimeConfig = container.select(JimmerBuildTimeConfig.class).get();
-        return new QuarkusSqlClientFactory(
-                runtimeConfig,
-                buildTimeConfig,
-                new QuarkusEventDispatcher(container.beanManager().getEvent()));
     }
 
     JSqlClientImplementor createManagedSqlClient(DataSource dataSource, SqlClientBeans beans, boolean isKotlin) {
@@ -120,13 +92,20 @@ public class QuarkusSqlClientFactory {
                 isKotlin);
     }
 
-    JSqlClientImplementor createManualSqlClient(
+    static JSqlClientImplementor createManualSqlClient(
             ArcContainer container,
             @Nullable DataSource dataSource,
             @Nullable String dataSourceName,
             @Nullable Consumer<JSqlClient.Builder> block,
             boolean isKotlin) {
-        return buildSqlClient(dataSource, new SqlClientBeans(container, dataSourceName), block, isKotlin);
+        JimmerRuntimeConfig runtimeConfig = container.select(JimmerRuntimeConfig.class).get();
+        JimmerBuildTimeConfig buildTimeConfig = container.select(JimmerBuildTimeConfig.class).get();
+        // The typed event dispatcher is generated only when Jimmer is enabled.
+        QuarkusEventDispatcher dispatcher = buildTimeConfig.enabled()
+                ? container.select(QuarkusEventDispatcher.class).get()
+                : new QuarkusEventDispatcher(container.beanManager().getEvent());
+        QuarkusSqlClientFactory factory = new QuarkusSqlClientFactory(runtimeConfig, buildTimeConfig, dispatcher);
+        return factory.buildSqlClient(dataSource, new SqlClientBeans(container, dataSourceName), block, isKotlin);
     }
 
     private JSqlClientImplementor buildSqlClient(
@@ -318,26 +297,6 @@ public class QuarkusSqlClientFactory {
             builder.addFilters(beans.matching(Filter.class, Constant.FILTER_TYPE_LITERAL));
             builder.addCustomizers(beans.matching(Customizer.class));
             builder.addInitializers(beans.matching(Initializer.class));
-        }
-    }
-
-    public static final class JSqlClientDestroyer implements BeanDestroyer<JSqlClientImplementor> {
-        @Override
-        public void destroy(JSqlClientImplementor instance, SyntheticCreationalContext<JSqlClientImplementor> context) {
-            Runnable cleanup = CLIENT_CLEANUPS.remove(instance);
-            if (cleanup != null) {
-                cleanup.run();
-            }
-        }
-    }
-
-    public static final class KSqlClientDestroyer implements BeanDestroyer<KSqlClient> {
-        @Override
-        public void destroy(KSqlClient instance, SyntheticCreationalContext<KSqlClient> context) {
-            Runnable cleanup = CLIENT_CLEANUPS.remove(instance.getJavaClient());
-            if (cleanup != null) {
-                cleanup.run();
-            }
         }
     }
 

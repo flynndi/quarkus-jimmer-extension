@@ -52,6 +52,13 @@ class ManualSqlClientFactoryTest {
     TrackingKotlinInitializer kotlinInitializer;
 
     @Test
+    void factoryIsNotRegisteredAsABean() throws ClassNotFoundException {
+        Class<?> factoryType = SqlClients.class.getClassLoader()
+                .loadClass("io.quarkiverse.jimmer.runtime.QuarkusSqlClientFactory");
+        assertTrue(Arc.container().select(factoryType).isUnsatisfied());
+    }
+
+    @Test
     void javaFactoryBuildsIndependentDefaultClientsBeforeReturning() {
         int before = javaInitializer.count;
         JSqlClient first = SqlClients.java(Arc.container(), builder -> builder.setDefaultBatchSize(5));
