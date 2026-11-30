@@ -272,6 +272,8 @@ See the [complete CDI configuration](integration-tests/src/main/java/io/quarkive
 
 Add `io.quarkus:quarkus-rest-client` for the default outbound exchange and HTTP support such as `io.quarkus:quarkus-vertx-http` for inbound export endpoints. Setting `quarkus.jimmer.micro-service-name` activates each adapter when its dependencies are available; an application-provided `MicroServiceExchange` can replace the default exchange. A managed microservice client must have one resolvable exchange. The bridge uses the configured Jackson mapper directly, so it does not require the REST Client Jackson provider.
 
+The default exchange reads the target address from `quarkus.rest-client.<service>.uri` and falls back to `quarkus.rest-client.<service>.url`.
+
 #### application.yml
 ```yaml
 quarkus:
@@ -281,7 +283,7 @@ quarkus:
     micro-service-name: ${quarkus.application.name}
   rest-client:
     other-service:  # Target service name
-      url: http://localhost:8888 
+      uri: http://localhost:8888
     good-service:   # Target service name
       url: http://localhost:9090
 ```
