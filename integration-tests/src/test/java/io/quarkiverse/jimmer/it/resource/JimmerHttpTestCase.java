@@ -5,7 +5,9 @@ import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasKey;
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -223,7 +225,8 @@ public class JimmerHttpTestCase {
                 .then().statusCode(500).contentType(ContentType.JSON)
                 .body("family", equalTo("USER_INFO"))
                 .body("code", equalTo("ILLEGAL_USER_NAME"))
-                .body("illegalChars", contains("a"));
+                .body("illegalChars", contains("a"))
+                .body("$", not(hasKey("debugInfo")));
     }
 
     protected static RequestSpecification request() {

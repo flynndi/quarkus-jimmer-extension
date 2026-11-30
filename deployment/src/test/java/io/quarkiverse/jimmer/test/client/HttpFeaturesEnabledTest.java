@@ -32,7 +32,9 @@ class HttpFeaturesEnabledTest {
             .overrideConfigKey("quarkus.jimmer.client.openapi.path", "docs/spec.yml")
             .overrideConfigKey("quarkus.jimmer.client.ts.path", "docs/typescript.zip")
             .overrideConfigKey("quarkus.jimmer.error-translator.enabled", "true")
-            .overrideConfigKey("quarkus.jimmer.error-translator.http-status", "409");
+            .overrideConfigKey("quarkus.jimmer.error-translator.http-status", "409")
+            .overrideConfigKey("quarkus.jimmer.error-translator.debug-info-supported", "true")
+            .overrideConfigKey("quarkus.jimmer.error-translator.debug-info-max-stack-trace-count", "1");
 
     @TestHTTPResource
     URL baseUrl;
@@ -60,5 +62,24 @@ class HttpFeaturesEnabledTest {
         var error = JsonMapper.shared().readTree(response.body());
         assertEquals("HTTP_TEST", error.path("family").asString());
         assertEquals("EXPECTED_FAILURE", error.path("code").asString());
+    }
+
+    @Test
+    void checkedExceptionIncludesBusinessFieldsAndLimitedDebugInfoForEachCause() throws Exception {
+        var response = HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/app/http-feature/checked-failure"));
+        assertEquals(409, response.statusCode(), response.body());
+        assertTrue(response.headers().firstValue("content-type").orElse("").startsWith("application/json"));
+        var error = JsonMapper.shared().readTree(response.body());
+        assertEquals("HTTP_TEST", error.path("family").asString());
+        assertEquals("BOOK_NOT_FOUND", error.path("code").asString());
+        assertEquals(42L, error.path("bookId").asLong());
+
+        var debug = error.path("debugInfo");
+        assertEquals("Book lookup failed", debug.path("message").asString());
+        assertEquals(1, debug.path("stackFrames").size());
+        assertTrue(debug.path("stackFrames").path(0).asString().contains("Endpoint.checkedFailure("));
+        var cause = debug.path("causeBy");
+        assertEquals("Unknown book", cause.path("message").asString());
+        assertEquals(1, cause.path("stackFrames").size());
     }
 }

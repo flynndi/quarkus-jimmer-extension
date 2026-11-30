@@ -13,6 +13,7 @@ import jakarta.ws.rs.core.MediaType;
 
 import org.babyfish.jimmer.ClientException;
 import org.babyfish.jimmer.client.meta.TypeName;
+import org.babyfish.jimmer.error.CodeBasedException;
 import org.babyfish.jimmer.error.CodeBasedRuntimeException;
 import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
@@ -27,7 +28,7 @@ public final class HttpFeatureTestSupport {
     }
 
     static void addClasses(JavaArchive archive) {
-        archive.addClasses(HttpFeatureTestSupport.class, Endpoint.class, Failure.class);
+        archive.addClasses(HttpFeatureTestSupport.class, Endpoint.class, Failure.class, CheckedFailure.class);
     }
 
     static void addMetadata(JavaArchive archive) {
@@ -80,6 +81,12 @@ public final class HttpFeatureTestSupport {
         public String failure() {
             throw new Failure();
         }
+
+        @GET
+        @Path("/checked-failure")
+        public String checkedFailure() throws CheckedFailure {
+            throw new CheckedFailure(42, new IllegalArgumentException("Unknown book"));
+        }
     }
 
     @Path("/http-feature/administration")
@@ -95,6 +102,20 @@ public final class HttpFeatureTestSupport {
     public static class Failure extends CodeBasedRuntimeException {
         public Failure() {
             super("Expected test failure");
+        }
+    }
+
+    @ClientException(family = "HTTP_TEST", code = "BOOK_NOT_FOUND")
+    public static class CheckedFailure extends CodeBasedException {
+        private final long bookId;
+
+        public CheckedFailure(long bookId, Throwable cause) {
+            super("Book lookup failed", cause);
+            this.bookId = bookId;
+        }
+
+        public long getBookId() {
+            return bookId;
         }
     }
 }
