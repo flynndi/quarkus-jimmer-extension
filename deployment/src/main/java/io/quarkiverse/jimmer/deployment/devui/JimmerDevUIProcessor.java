@@ -13,7 +13,7 @@ import io.quarkiverse.jimmer.deployment.cache.JimmerCacheRetryBuildItem;
 import io.quarkiverse.jimmer.deployment.client.JimmerClientAvailabilityBuildItem;
 import io.quarkiverse.jimmer.deployment.client.JimmerClientEndpointBuildItem;
 import io.quarkiverse.jimmer.deployment.microservice.JimmerMicroserviceSupport;
-import io.quarkiverse.jimmer.deployment.repo.EntityToClassBuildItem;
+import io.quarkiverse.jimmer.deployment.repo.RepositoryEntityBuildItem;
 import io.quarkiverse.jimmer.deployment.repository.RepositoryMetadata;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.devui.JimmerDevUIService;
@@ -41,14 +41,14 @@ final class JimmerDevUIProcessor {
 
     @BuildStep(onlyIf = IsDevelopment.class)
     CardPageBuildItem createCard(JimmerBuildTimeConfig config, CombinedIndexBuildItem index,
-            List<RepositoryMetadata> legacyRepositories, List<EntityToClassBuildItem> repositories,
+            List<RepositoryMetadata> legacyRepositories, List<RepositoryEntityBuildItem> repositories,
             List<JdbcDataSourceBuildItem> dataSources, List<JimmerClientEndpointBuildItem> registries,
             CurateOutcomeBuildItem application, Capabilities capabilities, LaunchModeBuildItem launchMode,
             Optional<DevContextBuildItem> devContext, JimmerCacheRetryBuildItem cacheRetry,
             JimmerClientAvailabilityBuildItem clientAvailability) {
         Map<String, String> repositoryEntities = new TreeMap<>();
         repositories
-                .forEach(repository -> repositoryEntities.put(repository.getEntityClass(), repository.getClazz().getName()));
+                .forEach(repository -> repositoryEntities.put(repository.repositoryClassName(), repository.entityClassName()));
         Map<String, Object> model = JimmerDevUIModel.create(index.getIndex(), legacyRepositories, repositoryEntities);
         String contextRoot = devContext.map(DevContextBuildItem::getDevUIContextRoot).orElse("");
         var dependencies = application.getApplicationModel().getDependencies();
