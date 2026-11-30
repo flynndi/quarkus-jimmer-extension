@@ -23,7 +23,7 @@ final class JimmerConfigProcessor {
     ValidationErrorBuildItem validateBuildTime(JimmerBuildTimeConfig config) {
         try {
             JimmerConfigValidator.validateBuildTime(config);
-            if (config.enable() && "kotlin".equalsIgnoreCase(config.language())
+            if (config.enabled() && "kotlin".equalsIgnoreCase(config.language())
                     && !QuarkusClassLoader.isClassPresentAtRuntime("org.babyfish.jimmer.sql.kt.KSqlClient")) {
                 throw new ConfigurationException(
                         "quarkus.jimmer.language=kotlin requires org.babyfish.jimmer:jimmer-sql-kotlin. "

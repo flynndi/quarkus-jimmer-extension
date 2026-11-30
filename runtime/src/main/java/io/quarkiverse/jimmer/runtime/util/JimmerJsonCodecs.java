@@ -12,7 +12,10 @@ public final class JimmerJsonCodecs {
     private JimmerJsonCodecs() {
     }
 
-    /** Reuses a configured mapper and supplies the immutable module for standalone cache binders. */
+    /**
+     * Creates a codec for Jimmer immutable values. A mapper with the Jimmer module is reused.
+     * Otherwise the module is added to a copy of the supplied mapper, or to a new mapper if none is supplied.
+     */
     public static JsonCodec<?> toJsonCodecV3(@Nullable JsonMapper mapper) {
         if (mapper != null && mapper.registeredModules().stream()
                 .anyMatch(module -> ImmutableModuleV3.MODULE_ID.equals(module.getRegistrationId()))) {

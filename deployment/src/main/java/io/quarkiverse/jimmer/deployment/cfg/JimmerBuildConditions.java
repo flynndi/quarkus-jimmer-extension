@@ -34,7 +34,7 @@ public final class JimmerBuildConditions {
 
         @Override
         public boolean getAsBoolean() {
-            return config.enable();
+            return config.enabled();
         }
     }
 
@@ -47,7 +47,7 @@ public final class JimmerBuildConditions {
 
         @Override
         public boolean getAsBoolean() {
-            return config.enable() && config.language().equalsIgnoreCase("java");
+            return config.enabled() && config.language().equalsIgnoreCase("java");
         }
     }
 
@@ -60,7 +60,7 @@ public final class JimmerBuildConditions {
 
         @Override
         public boolean getAsBoolean() {
-            return config.enable() && config.language().equalsIgnoreCase("kotlin")
+            return config.enabled() && config.language().equalsIgnoreCase("kotlin")
                     && QuarkusClassLoader.isClassPresentAtRuntime("org.babyfish.jimmer.sql.kt.KSqlClient");
         }
     }

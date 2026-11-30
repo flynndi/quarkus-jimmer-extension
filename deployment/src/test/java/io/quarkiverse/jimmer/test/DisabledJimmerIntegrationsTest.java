@@ -28,7 +28,7 @@ class DisabledJimmerIntegrationsTest {
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.datasource.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:disabled-jimmer")
-            .overrideConfigKey("quarkus.jimmer.enable", "false")
+            .overrideConfigKey("quarkus.jimmer.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.trigger-type", "TRANSACTION_ONLY");
 
     @Inject

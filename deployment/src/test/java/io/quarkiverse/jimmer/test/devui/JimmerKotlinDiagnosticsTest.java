@@ -23,7 +23,7 @@ class JimmerKotlinDiagnosticsTest {
     static final QuarkusExtensionTest APP = new QuarkusExtensionTest()
             .withEmptyApplication()
             .overrideConfigKey("quarkus.devservices.enabled", "false")
-            .overrideConfigKey("quarkus.jimmer.language", "kotlin")
+            .overrideConfigKey("quarkus.jimmer.language", "KoTlIn")
             .overrideConfigKey("quarkus.datasource.jdbc", "false")
             .overrideConfigKey("quarkus.datasource.books.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.books.jdbc.url", "jdbc:h2:mem:kotlin-diagnostics");
@@ -41,7 +41,7 @@ class JimmerKotlinDiagnosticsTest {
     void inspectsNamedKotlinClientsWithoutCreatingThemOrInventingADefaultClient() {
         var diagnostics = new JimmerDevUIService(buildConfig, runtimeConfig);
         var summary = diagnostics.getClients();
-        assertEquals("kotlin", summary.get("language"));
+        assertEquals("KoTlIn", summary.get("language"));
         List<Map<String, Object>> clients = (List<Map<String, Object>>) summary.get("clients");
         assertEquals(List.of("books"), clients.stream().map(row -> row.get("name")).toList());
         assertEquals("uninitialized", diagnostics.getClient("books").get("state"));

@@ -28,7 +28,7 @@ class HttpFeaturesDisabledTest {
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.datasource.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:http-disabled")
-            .overrideConfigKey("quarkus.jimmer.error-translator.disabled", "true")
+            .overrideConfigKey("quarkus.jimmer.error-translator.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.error-translator.http-status", "409");
 
     @TestHTTPResource

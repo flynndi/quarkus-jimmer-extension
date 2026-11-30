@@ -52,7 +52,7 @@ final class JimmerDevUIProcessor {
         Map<String, Object> model = JimmerDevUIModel.create(index.getIndex(), legacyRepositories, repositoryEntities);
         String contextRoot = devContext.map(DevContextBuildItem::getDevUIContextRoot).orElse("");
         var dependencies = application.getApplicationModel().getDependencies();
-        Optional<String> swaggerUi = JimmerDevUILinks.swaggerUiUrl(config.enable(), capabilities, dependencies,
+        Optional<String> swaggerUi = JimmerDevUILinks.swaggerUiUrl(config.enabled(), capabilities, dependencies,
                 ConfigProvider.getConfig(), launchMode, contextRoot);
         boolean caffeineInstalled = dependencies.stream().anyMatch(dependency -> dependency.isRuntimeCp()
                 && "io.quarkus".equals(dependency.getGroupId())
@@ -61,7 +61,7 @@ final class JimmerDevUIProcessor {
                 "overview", overview(config, dataSources, capabilities, JimmerDevUILinks.hasSwaggerUi(dependencies),
                         swaggerUi.isPresent(), caffeineInstalled, cacheRetry, clientAvailability, model.get("repositories")),
                 "entities", model.get("entities"));
-        return card(config.enable(), jimmer, registries, swaggerUi, contextRoot);
+        return card(config.enabled(), jimmer, registries, swaggerUi, contextRoot);
     }
 
     static CardPageBuildItem card(boolean enabled, Map<String, Object> jimmer, List<JimmerClientEndpointBuildItem> registries,
@@ -103,7 +103,7 @@ final class JimmerDevUIProcessor {
             Object repositories) {
         boolean http = capabilities.isPresent(Capability.VERTX_HTTP);
         List<Map<String, String>> features = new ArrayList<>();
-        features.add(Map.of("name", "Client generation", "status", !config.enable() ? "disabled"
+        features.add(Map.of("name", "Client generation", "status", !config.enabled() ? "disabled"
                 : clientAvailability.generatorAvailable() ? "available" : "unavailable",
                 "detail",
                 "Optional org.babyfish.jimmer:jimmer-client dependency. Programmatic generation does not require HTTP endpoints."));
@@ -119,36 +119,36 @@ final class JimmerDevUIProcessor {
         }
         String clientDependencyDetail = missingClientDependencies.isEmpty() ? ""
                 : "; missing " + String.join(", ", missingClientDependencies);
-        features.add(feature("OpenAPI", config.enable(), config.client().openapi().path().isPresent(),
+        features.add(feature("OpenAPI", config.enabled(), config.client().openapi().path().isPresent(),
                 clientAvailability.endpointsAvailable(), "quarkus.jimmer.client.openapi.path" + clientDependencyDetail));
-        features.add(feature("TypeScript", config.enable(), config.client().ts().path().isPresent(),
+        features.add(feature("TypeScript", config.enabled(), config.client().ts().path().isPresent(),
                 clientAvailability.endpointsAvailable(), "quarkus.jimmer.client.ts.path" + clientDependencyDetail));
-        features.add(feature("REST error translation", config.enable(),
-                config.errorTranslator().filter(translator -> !translator.disabled()).isPresent(),
+        features.add(feature("REST error translation", config.enabled(),
+                config.errorTranslator().filter(JimmerBuildTimeConfig.ErrorTranslator::enabled).isPresent(),
                 capabilities.isPresent(Capability.REST) && capabilities.isPresent(Capability.REST_JACKSON),
-                "quarkus.jimmer.error-translator.disabled=false; requires quarkus-rest-jackson"));
-        features.add(Map.of("name", "Default HTTP exchange", "status", !config.enable() ? "disabled"
+                "quarkus.jimmer.error-translator.enabled=true; requires quarkus-rest-jackson"));
+        features.add(Map.of("name", "Default HTTP exchange", "status", !config.enabled() ? "disabled"
                 : !JimmerMicroserviceSupport.httpExchangeAvailable(capabilities) ? "unavailable"
                         : JimmerMicroserviceSupport.httpExchangeEnabled(config, capabilities) ? "available" : "disabled",
                 "detail",
                 "Default outbound adapter when no application MicroServiceExchange is provided. Availability does not identify the CDI bean in use."));
-        features.add(feature("Microservice exporter", config.enable(),
+        features.add(feature("Microservice exporter", config.enabled(),
                 JimmerMicroserviceSupport.exporterEnabled(config, capabilities),
                 JimmerMicroserviceSupport.exporterAvailable(capabilities),
                 "Inbound routes; a microservice name with HTTP and Jackson requires org.antlr:antlr4-runtime. Independent of the outbound exchange."));
-        features.add(Map.of("name", "Cache retry task", "status", !config.enable() ? "disabled"
+        features.add(Map.of("name", "Cache retry task", "status", !config.enabled() ? "disabled"
                 : !cacheRetry.schedulerAvailable() ? "unavailable"
                         : cacheRetry.retryJobRegistered() ? "registered" : "disabled",
                 "detail", "Build-time task registration only. Runtime shows the retry interval and scheduler configuration."));
-        features.add(Map.of("name", "Redis cache integration", "status", !config.enable() ? "disabled"
+        features.add(Map.of("name", "Redis cache integration", "status", !config.enabled() ? "disabled"
                 : capabilities.isPresent(Capability.REDIS_CLIENT) ? "available" : "unavailable",
                 "detail", "Availability does not create caches. Configure a CacheFactory or application cache binders."));
-        features.add(Map.of("name", "Caffeine cache integration", "status", !config.enable() ? "disabled"
+        features.add(Map.of("name", "Caffeine cache integration", "status", !config.enabled() ? "disabled"
                 : caffeineInstalled ? "available" : "unavailable",
                 "detail", "Availability does not create caches. Configure a CacheFactory or application cache binders."));
-        features.add(feature("Swagger UI", config.enable(), swaggerEnabled, http && swaggerInstalled,
+        features.add(feature("Swagger UI", config.enabled(), swaggerEnabled, http && swaggerInstalled,
                 "Application-provided quarkus-swagger-ui; uses native quarkus.swagger-ui configuration"));
-        return Map.of("enabled", config.enable(), "language", config.language(),
+        return Map.of("enabled", config.enabled(), "language", config.language(),
                 "microServiceName", config.microServiceName().orElse(""),
                 "dataSources", dataSources.stream().sorted(Comparator.comparing(JdbcDataSourceBuildItem::getName))
                         .map(source -> Map.of("name", source.getName(), "dbKind", source.getDbKind())).toList(),

@@ -1,38 +1,43 @@
-
-:summaryTableId: quarkus-jimmer
 [.configuration-legend]
 icon:lock[title=Fixed at build time] Configuration property fixed at build time - All other configuration properties are overridable at runtime
 [.configuration-reference.searchable, cols="80,.^10,.^10"]
 |===
 
-h|[[quarkus-jimmer_configuration]]link:#quarkus-jimmer_configuration[Configuration property]
-
+h|[.header-title]##Configuration property##
 h|Type
 h|Default
 
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-enable]]`link:#quarkus-jimmer_quarkus-jimmer-enable[quarkus.jimmer.enable]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-enabled[`+++quarkus.jimmer.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.enabled+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-jimmer.enable
+Whether to register Jimmer's managed SQL clients, repositories, and optional integrations at build time. Applications can still create independent clients with `SqlClients` when this is disabled.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ENABLE+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ENABLED+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_ENABLE+++`
+Environment variable: `+++QUARKUS_JIMMER_ENABLED+++`
 endif::add-copy-button-to-env-var[]
---|boolean 
-|`true`
+--
+|boolean
+|`+++true+++`
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-language]]`link:#quarkus-jimmer_quarkus-jimmer-language[quarkus.jimmer.language]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-language]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-language[`+++quarkus.jimmer.language+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.language+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-jimmer.language
+Language of the managed SQL clients and repositories, either `java` or `kotlin`. Kotlin requires the `jimmer-sql-kotlin` dependency.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_LANGUAGE+++[]
@@ -40,378 +45,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_LANGUAGE+++`
 endif::add-copy-button-to-env-var[]
---|string 
-|`java`
+--
+|string
+|`+++java+++`
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-show-sql]]`link:#quarkus-jimmer_quarkus-jimmer-show-sql[quarkus.jimmer.show-sql]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-micro-service-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-micro-service-name[`+++quarkus.jimmer.micro-service-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.micro-service-name+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-jimmer.showSql
+The Jimmer microservice identity, independent of the transport used to communicate with other services. With HTTP and Jackson available, this also enables the inbound exporter and requires antlr4-runtime.
 
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_SHOW_SQL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_SHOW_SQL+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-pretty-sql]]`link:#quarkus-jimmer_quarkus-jimmer-pretty-sql[quarkus.jimmer.pretty-sql]`
-
-
-[.description]
---
-jimmer.prettySql
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_PRETTY_SQL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_PRETTY_SQL+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-inline-sql-variables]]`link:#quarkus-jimmer_quarkus-jimmer-inline-sql-variables[quarkus.jimmer.inline-sql-variables]`
-
-
-[.description]
---
-jimmer.inlineSqlVariables
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_INLINE_SQL_VARIABLES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_INLINE_SQL_VARIABLES+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-database-validation-mode]]`link:#quarkus-jimmer_quarkus-jimmer-database-validation-mode[quarkus.jimmer.database-validation.mode]`
-
-
-[.description]
---
-mode
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_MODE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_MODE+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`none`, `warning`, `error` 
-|`none`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-database-validation-catalog]]`link:#quarkus-jimmer_quarkus-jimmer-database-validation-catalog[quarkus.jimmer.database-validation.catalog]`
-
-
-[.description]
---
-catalog
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_CATALOG+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_CATALOG+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-database-validation-schema]]`link:#quarkus-jimmer_quarkus-jimmer-database-validation-schema[quarkus.jimmer.database-validation.schema]`
-
-
-[.description]
---
-schema
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_SCHEMA+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_SCHEMA+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-trigger-type]]`link:#quarkus-jimmer_quarkus-jimmer-trigger-type[quarkus.jimmer.trigger-type]`
-
-
-[.description]
---
-jimmer.triggerType
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TRIGGER_TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_TRIGGER_TYPE+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`binlog-only`, `transaction-only`, `both` 
-|`binlog-only`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-default-dissociation-action-checkable]]`link:#quarkus-jimmer_quarkus-jimmer-default-dissociation-action-checkable[quarkus.jimmer.default-dissociation-action-checkable]`
-
-
-[.description]
---
-jimmer.defaultDissociationActionCheckable
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_DISSOCIATION_ACTION_CHECKABLE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DEFAULT_DISSOCIATION_ACTION_CHECKABLE+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`true`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-id-only-target-checking-level]]`link:#quarkus-jimmer_quarkus-jimmer-id-only-target-checking-level[quarkus.jimmer.id-only-target-checking-level]`
-
-
-[.description]
---
-jimmer.idOnlyTargetCheckingLevel
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ID_ONLY_TARGET_CHECKING_LEVEL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_ID_ONLY_TARGET_CHECKING_LEVEL+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`none`, `fake`, `all` 
-|`none`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-transaction-cache-operator-fixed-delay]]`link:#quarkus-jimmer_quarkus-jimmer-transaction-cache-operator-fixed-delay[quarkus.jimmer.transaction-cache-operator-fixed-delay]`
-
-
-[.description]
---
-jimmer.transactionCacheOperatorFixedDelay
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TRANSACTION_CACHE_OPERATOR_FIXED_DELAY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_TRANSACTION_CACHE_OPERATOR_FIXED_DELAY+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|`5s`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-default-enum-strategy]]`link:#quarkus-jimmer_quarkus-jimmer-default-enum-strategy[quarkus.jimmer.default-enum-strategy]`
-
-
-[.description]
---
-jimmer.defaultEnumStrategy
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_ENUM_STRATEGY+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DEFAULT_ENUM_STRATEGY+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`name`, `ordinal` 
-|`name`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-default-batch-size]]`link:#quarkus-jimmer_quarkus-jimmer-default-batch-size[quarkus.jimmer.default-batch-size]`
-
-
-[.description]
---
-jimmer.defaultBatchSize
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_BATCH_SIZE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DEFAULT_BATCH_SIZE+++`
-endif::add-copy-button-to-env-var[]
---|int 
-|`128`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-in-list-padding-enabled]]`link:#quarkus-jimmer_quarkus-jimmer-in-list-padding-enabled[quarkus.jimmer.in-list-padding-enabled]`
-
-
-[.description]
---
-jimmer.inListPaddingEnabled
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_IN_LIST_PADDING_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_IN_LIST_PADDING_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-expanded-in-list-padding-enabled]]`link:#quarkus-jimmer_quarkus-jimmer-expanded-in-list-padding-enabled[quarkus.jimmer.expanded-in-list-padding-enabled]`
-
-
-[.description]
---
-jimmer.expandedInListPaddingEnabled
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_EXPANDED_IN_LIST_PADDING_ENABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_EXPANDED_IN_LIST_PADDING_ENABLED+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-default-list-batch-size]]`link:#quarkus-jimmer_quarkus-jimmer-default-list-batch-size[quarkus.jimmer.default-list-batch-size]`
-
-
-[.description]
---
-jimmer.defaultListBatchSize
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_LIST_BATCH_SIZE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_DEFAULT_LIST_BATCH_SIZE+++`
-endif::add-copy-button-to-env-var[]
---|int 
-|`16`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-offset-optimizing-threshold]]`link:#quarkus-jimmer_quarkus-jimmer-offset-optimizing-threshold[quarkus.jimmer.offset-optimizing-threshold]`
-
-
-[.description]
---
-jimmer.offsetOptimizingThreshold
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_OFFSET_OPTIMIZING_THRESHOLD+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_OFFSET_OPTIMIZING_THRESHOLD+++`
-endif::add-copy-button-to-env-var[]
---|int 
-|`2147483647`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-is-foreign-key-enabled-by-default]]`link:#quarkus-jimmer_quarkus-jimmer-is-foreign-key-enabled-by-default[quarkus.jimmer.is-foreign-key-enabled-by-default]`
-
-
-[.description]
---
-jimmer.isForeignKeyEnabledByDefault
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_IS_FOREIGN_KEY_ENABLED_BY_DEFAULT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_IS_FOREIGN_KEY_ENABLED_BY_DEFAULT+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`true`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-max-command-join-depth]]`link:#quarkus-jimmer_quarkus-jimmer-max-command-join-depth[quarkus.jimmer.max-command-join-depth]`
-
-
-[.description]
---
-jimmer.maxCommandJoinDepth
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_MAX_COMMAND_JOIN_DEPTH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_MAX_COMMAND_JOIN_DEPTH+++`
-endif::add-copy-button-to-env-var[]
---|int 
-|`2`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-target-transferable]]`link:#quarkus-jimmer_quarkus-jimmer-target-transferable[quarkus.jimmer.target-transferable]`
-
-
-[.description]
---
-jimmer.targetTransferable
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TARGET_TRANSFERABLE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_TARGET_TRANSFERABLE+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-lock-mode]]`link:#quarkus-jimmer_quarkus-jimmer-lock-mode[quarkus.jimmer.lock-mode]`
-
-
-[.description]
---
-jimmer.lockMode
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_LOCK_MODE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_LOCK_MODE+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`auto`, `none`, `optimistic`, `pessimistic` 
-|`optimistic`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-executor-context-prefixes]]`link:#quarkus-jimmer_quarkus-jimmer-executor-context-prefixes[quarkus.jimmer.executor-context-prefixes]`
-
-
-[.description]
---
-jimmer.executorContextPrefixes
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_EXECUTOR_CONTEXT_PREFIXES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_EXECUTOR_CONTEXT_PREFIXES+++`
-endif::add-copy-button-to-env-var[]
---|list of string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-micro-service-name]]`link:#quarkus-jimmer_quarkus-jimmer-micro-service-name[quarkus.jimmer.micro-service-name]`
-
-
-[.description]
---
-jimmer.microServiceName
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_MICRO_SERVICE_NAME+++[]
@@ -419,499 +66,41 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_MICRO_SERVICE_NAME+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-path]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-path[quarkus.jimmer.client.ts.path]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-error-translator-enabled[`+++quarkus.jimmer.error-translator.enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.error-translator.enabled+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-jimmer.Client.TypeScript.path
+Whether to register REST exception mappers for Jimmer code-based exceptions. Requires `quarkus-rest-jackson`.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_PATH+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ERROR_TRANSLATOR_ENABLED+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_PATH+++`
+Environment variable: `+++QUARKUS_JIMMER_ERROR_TRANSLATOR_ENABLED+++`
 endif::add-copy-button-to-env-var[]
---|string 
-|
+--
+|boolean
+|`+++false+++`
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-api-name]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-api-name[quarkus.jimmer.client.ts.api-name]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-http-status]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-error-translator-http-status[`+++quarkus.jimmer.error-translator.http-status+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.error-translator.http-status+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-jimmer.Client.TypeScript.apiName
+HTTP status used for Jimmer code-based exceptions in JSON responses and generated OpenAPI documents.
 
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_API_NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_API_NAME+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|`Api`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-indent]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-indent[quarkus.jimmer.client.ts.indent]`
-
-
-[.description]
---
-jimmer.Client.TypeScript.indent
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_INDENT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_INDENT+++`
-endif::add-copy-button-to-env-var[]
---|int 
-|`4`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-mutable]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-mutable[quarkus.jimmer.client.ts.mutable]`
-
-
-[.description]
---
-jimmer.Client.TypeScript.mutable
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_MUTABLE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_MUTABLE+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-null-render-mode]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-null-render-mode[quarkus.jimmer.client.ts.null-render-mode]`
-
-
-[.description]
---
-jimmer.Client.TypeScript.nullRenderMode
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_NULL_RENDER_MODE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_NULL_RENDER_MODE+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`undefined`, `null-or-undefined` 
-|`undefined`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-is-enum-ts-style]]`link:#quarkus-jimmer_quarkus-jimmer-client-ts-is-enum-ts-style[quarkus.jimmer.client.ts.is-enum-ts-style]`
-
-
-[.description]
---
-jimmer.Client.TypeScript.isEnumTsStyle
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_IS_ENUM_TS_STYLE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_IS_ENUM_TS_STYLE+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-uri-prefix]]`link:#quarkus-jimmer_quarkus-jimmer-client-uri-prefix[quarkus.jimmer.client.uri-prefix]`
-
-
-[.description]
---
-jimmer.Client.uriPrefix
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_URI_PREFIX+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_URI_PREFIX+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-controller-nullity-checked]]`link:#quarkus-jimmer_quarkus-jimmer-client-controller-nullity-checked[quarkus.jimmer.client.controller-nullity-checked]`
-
-
-[.description]
---
-jimmer.Client.controllerNullityChecked
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_CONTROLLER_NULLITY_CHECKED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_CONTROLLER_NULLITY_CHECKED+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-path]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-path[quarkus.jimmer.client.openapi.path]`
-
-
-[.description]
---
-Path for the generated OpenAPI specification. No endpoint is exposed unless this is configured.
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PATH+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PATH+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-title]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-title[quarkus.jimmer.client.openapi.properties.info.title]`
-
-
-[.description]
---
-Openapi.title
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TITLE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TITLE+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-description]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-description[quarkus.jimmer.client.openapi.properties.info.description]`
-
-
-[.description]
---
-Openapi.description
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_DESCRIPTION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_DESCRIPTION+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-terms-of-service]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-terms-of-service[quarkus.jimmer.client.openapi.properties.info.terms-of-service]`
-
-
-[.description]
---
-Openapi.termsOfService
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TERMS_OF_SERVICE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TERMS_OF_SERVICE+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-name]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-name[quarkus.jimmer.client.openapi.properties.info.contact.name]`
-
-
-[.description]
---
-Contact.name
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_NAME+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-url]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-url[quarkus.jimmer.client.openapi.properties.info.contact.url]`
-
-
-[.description]
---
-Contact.url
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_URL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_URL+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-email]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-email[quarkus.jimmer.client.openapi.properties.info.contact.email]`
-
-
-[.description]
---
-Contact.email
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_EMAIL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_EMAIL+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-name]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-name[quarkus.jimmer.client.openapi.properties.info.license.name]`
-
-
-[.description]
---
-License.name
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_NAME+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-identifier]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-identifier[quarkus.jimmer.client.openapi.properties.info.license.identifier]`
-
-
-[.description]
---
-License.identifier
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_IDENTIFIER+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_IDENTIFIER+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-version]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-version[quarkus.jimmer.client.openapi.properties.info.version]`
-
-
-[.description]
---
-Openapi.version
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_VERSION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_VERSION+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers[quarkus.jimmer.client.openapi.properties.servers]`
-
-
-[.description]
---
-Properties.servers
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS+++`
-endif::add-copy-button-to-env-var[]
---|list of Server 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-securities]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-securities[quarkus.jimmer.client.openapi.properties.securities]`
-
-
-[.description]
---
-Properties.securities
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SECURITIES+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SECURITIES+++`
-endif::add-copy-button-to-env-var[]
---|list of string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-type]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-type[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".type]`
-
-
-[.description]
---
-SecurityScheme.type
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__TYPE+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__TYPE+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-description]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-description[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".description]`
-
-
-[.description]
---
-SecurityScheme.description
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__DESCRIPTION+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__DESCRIPTION+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-name]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-name[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".name]`
-
-
-[.description]
---
-SecurityScheme.name
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__NAME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__NAME+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-in]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-in[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".in]`
-
-
-[.description]
---
-SecurityScheme.in
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__IN+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__IN+++`
-endif::add-copy-button-to-env-var[]
--- a|
-`query`, `header`, `cookie` 
-|`header`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-scheme]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-scheme[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".scheme]`
-
-
-[.description]
---
-SecurityScheme.scheme
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__SCHEME+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__SCHEME+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-bearer-format]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-bearer-format[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".bearer-format]`
-
-
-[.description]
---
-SecurityScheme.bearerFormat
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__BEARER_FORMAT+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__BEARER_FORMAT+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-open-id-connect-url]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-open-id-connect-url[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".open-id-connect-url]`
-
-
-[.description]
---
-SecurityScheme.openIdConnectUrl
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__OPEN_ID_CONNECT_URL+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__OPEN_ID_CONNECT_URL+++`
-endif::add-copy-button-to-env-var[]
---|string 
-|
-
-
-h|[[quarkus-jimmer_quarkus-jimmer-error-translator-jimmer]]link:#quarkus-jimmer_quarkus-jimmer-error-translator-jimmer[jimmer]
-This configuration section is optional
-h|Type
-h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-disabled]]`link:#quarkus-jimmer_quarkus-jimmer-error-translator-disabled[quarkus.jimmer.error-translator.disabled]`
-
-
-[.description]
---
-ErrorTranslatorBuildTimeConfig
-
-ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DISABLED+++[]
-endif::add-copy-button-to-env-var[]
-ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DISABLED+++`
-endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
-
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-http-status]]`link:#quarkus-jimmer_quarkus-jimmer-error-translator-http-status[quarkus.jimmer.error-translator.http-status]`
-
-
-[.description]
---
-httpStatus
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ERROR_TRANSLATOR_HTTP_STATUS+++[]
@@ -919,16 +108,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_ERROR_TRANSLATOR_HTTP_STATUS+++`
 endif::add-copy-button-to-env-var[]
---|int 
-|`500`
+--
+|int
+|`+++500+++`
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-supported]]`link:#quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-supported[quarkus.jimmer.error-translator.debug-info-supported]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-supported]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-supported[`+++quarkus.jimmer.error-translator.debug-info-supported+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.error-translator.debug-info-supported+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-debugInfoSupported
+Whether error responses include exception messages, stack frames, and nested causes.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DEBUG_INFO_SUPPORTED+++[]
@@ -936,21 +129,718 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DEBUG_INFO_SUPPORTED+++`
 endif::add-copy-button-to-env-var[]
---|boolean 
-|`false`
+--
+|boolean
+|`+++false+++`
 
-
-h|[[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-flows]]link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-flows[Flows]
-This configuration section is optional
-h|Type
-h|Default
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-authorizationurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-authorizationurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.authorizationUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-max-stack-trace-count]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-error-translator-debug-info-max-stack-trace-count[`+++quarkus.jimmer.error-translator.debug-info-max-stack-trace-count+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.error-translator.debug-info-max-stack-trace-count+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.authorizationUrl
+Maximum number of stack frames to include for each exception when debug information is enabled.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DEBUG_INFO_MAX_STACK_TRACE_COUNT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_ERROR_TRANSLATOR_DEBUG_INFO_MAX_STACK_TRACE_COUNT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++2147483647+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-path]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-path[`+++quarkus.jimmer.client.ts.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+HTTP path for the generated TypeScript ZIP archive. Setting a path registers the endpoint. Relative paths use the non-application root, or the management root when the management interface is enabled.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-api-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-api-name[`+++quarkus.jimmer.client.ts.api-name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.api-name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Name of the exported TypeScript class that provides access to the generated services.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_API_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_API_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++Api+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-indent]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-indent[`+++quarkus.jimmer.client.ts.indent+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.indent+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Number of spaces per indentation level. A value of zero uses the generator's default of four spaces.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_INDENT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_INDENT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++4+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-mutable]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-mutable[`+++quarkus.jimmer.client.ts.mutable+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.mutable+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether generated model properties, arrays and maps are writable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_MUTABLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_MUTABLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-null-render-mode]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-null-render-mode[`+++quarkus.jimmer.client.ts.null-render-mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.null-render-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether generated nullable types accept only `undefined` for an absent value, or both `null` and `undefined`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_NULL_RENDER_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_NULL_RENDER_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`undefined`, `null-or-undefined`
+|`+++undefined+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-ts-is-enum-ts-style]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-ts-is-enum-ts-style[`+++quarkus.jimmer.client.ts.is-enum-ts-style+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.ts.is-enum-ts-style+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Whether to generate TypeScript enum declarations. By default, enum types are unions of string literals.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_TS_IS_ENUM_TS_STYLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_TS_IS_ENUM_TS_STYLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-uri-prefix]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-uri-prefix[`+++quarkus.jimmer.client.uri-prefix+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.uri-prefix+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Prefix added to API operation paths in the generated TypeScript client and OpenAPI document.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_URI_PREFIX+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_URI_PREFIX+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-path]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-path[`+++quarkus.jimmer.client.openapi.path+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.path+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+HTTP path that serves the generated OpenAPI document as YAML. Setting a path registers the endpoint. Relative paths use the non-application root, or the management root when the management interface is enabled.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PATH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PATH+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-title]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-title[`+++quarkus.jimmer.client.openapi.properties.info.title+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.title+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Title in the document's `info` section. Defaults to `<No title>`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TITLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TITLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-description]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-description[`+++quarkus.jimmer.client.openapi.properties.info.description+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.description+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Description in the document's `info` section. Defaults to `<No Description>`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_DESCRIPTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_DESCRIPTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-terms-of-service]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-terms-of-service[`+++quarkus.jimmer.client.openapi.properties.info.terms-of-service+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.terms-of-service+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+URL of the terms of service.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TERMS_OF_SERVICE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_TERMS_OF_SERVICE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-name[`+++quarkus.jimmer.client.openapi.properties.info.contact.name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.contact.name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Name of the API contact.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-url]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-url[`+++quarkus.jimmer.client.openapi.properties.info.contact.url+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.contact.url+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+URL for the API contact.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_URL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_URL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-email]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-contact-email[`+++quarkus.jimmer.client.openapi.properties.info.contact.email+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.contact.email+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Email address of the API contact.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_EMAIL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_CONTACT_EMAIL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-name[`+++quarkus.jimmer.client.openapi.properties.info.license.name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.license.name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Name of the API license.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-identifier]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-license-identifier[`+++quarkus.jimmer.client.openapi.properties.info.license.identifier+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.license.identifier+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+License identifier written to `info.license.identifier`, for example `Apache-2.0`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_IDENTIFIER+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_LICENSE_IDENTIFIER+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-version]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-info-version[`+++quarkus.jimmer.client.openapi.properties.info.version+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.info.version+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Version of the documented API. Defaults to `1.0.0`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_VERSION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_INFO_VERSION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-url]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-url[`+++quarkus.jimmer.client.openapi.properties.servers[i].url+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.servers[i].url+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Server URL, optionally containing named variables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__URL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__URL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-description]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-description[`+++quarkus.jimmer.client.openapi.properties.servers[i].description+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.servers[i].description+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Description of the server.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__DESCRIPTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__DESCRIPTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-securities-securities]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-securities-securities[`+++quarkus.jimmer.client.openapi.properties.securities."securities"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.securities."securities"+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Security requirements for the API. Each list entry is an alternative. Within an entry, all named schemes apply together and each scheme maps to its required scopes.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SECURITIES__SECURITIES_+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SECURITIES__SECURITIES_+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of List<Map<String,List<String>>>
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-transaction-cache-operator-fixed-delay]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-transaction-cache-operator-fixed-delay[`+++quarkus.jimmer.transaction-cache-operator-fixed-delay+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.transaction-cache-operator-fixed-delay+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Interval for transaction-cache retry when the application includes Quarkus Scheduler or Quartz. Set to `off` or `disabled` to disable periodic retry. Successful-commit callbacks still run. Without a scheduler extension this value does not schedule a task.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TRANSACTION_CACHE_OPERATOR_FIXED_DELAY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_TRANSACTION_CACHE_OPERATOR_FIXED_DELAY+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|`+++5s+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-database-validation-mode]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-database-validation-mode[`+++quarkus.jimmer.database-validation-mode+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.database-validation-mode+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+How Jimmer checks entity mappings against the database when it builds a SQL client. `NONE` skips the check, `WARNING` logs mismatches, and `ERROR` fails client creation. If unset, Jimmer uses the legacy `quarkus.jimmer.database-validation.mode` value.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_MODE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_MODE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`none`, `warning`, `error`
+|`+++NONE+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-trigger-type]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-trigger-type[`+++quarkus.jimmer.trigger-type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.trigger-type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".trigger-type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".trigger-type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+The source of Jimmer change events for this datasource. `BINLOG_ONLY` accepts events from the database change log. Transaction triggers also enable the transaction cache operator.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TRIGGER_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_TRIGGER_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`binlog-only`, `transaction-only`, `both`
+|`+++binlog-only+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-enums]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-enums[`+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".enums+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".enums+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Allowed values of this server variable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__ENUMS+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__ENUMS+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-defaultvalue]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-defaultvalue[`+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".defaultValue+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".defaultValue+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Default value of this server variable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__DEFAULTVALUE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__DEFAULTVALUE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-description]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-servers-i-variables-variable-description[`+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".description+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.servers[i].variables."variable".description+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Description of this server variable.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__DESCRIPTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_SERVERS_I__VARIABLES__VARIABLE__DESCRIPTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-type]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-type[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Type of security scheme. Accepted values are `apiKey`, `http`, `oauth2` and `openIdConnect`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-description]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-description[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".description+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".description+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Description of the security scheme.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__DESCRIPTION+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__DESCRIPTION+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-name[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".name+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".name+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Name of the header, query parameter or cookie that carries the key. Required for an `apiKey` scheme.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__NAME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__NAME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-in]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-in[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".in+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".in+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Location of an API key in the request.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__IN+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__IN+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`query`, `header`, `cookie`
+|`+++header+++`
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-scheme]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-scheme[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".scheme+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".scheme+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+HTTP authentication scheme, for example `basic` or `bearer`. Required for an `http` scheme.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__SCHEME+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__SCHEME+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-bearer-format]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-bearer-format[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".bearer-format+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".bearer-format+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Hint describing the format of a bearer token.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__BEARER_FORMAT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__BEARER_FORMAT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-authorizationurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-authorizationurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.authorizationUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.authorizationUrl+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+Authorization endpoint URL. Required for the implicit and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_AUTHORIZATIONURL+++[]
@@ -958,16 +848,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_AUTHORIZATIONURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-tokenurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-tokenurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.tokenUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-tokenurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-tokenurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.tokenUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.tokenUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.tokenUrl
+Token endpoint URL. Required for the password, client credentials and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_TOKENURL+++[]
@@ -975,16 +869,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_TOKENURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-refreshurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-refreshurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.refreshUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-refreshurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-refreshurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.refreshUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.refreshUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.refreshUrl
+Endpoint URL for refreshing an access token.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_REFRESHURL+++[]
@@ -992,33 +890,41 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_REFRESHURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-scopes-flowscopes]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-scopes-flowscopes[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.scopes]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-scopes-flowscopes]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-implicit-scopes-flowscopes[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.scopes."flowScopes"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.implicit.scopes."flowScopes"+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.scopes
+OAuth scopes available in this flow, keyed by scope name with a description for each scope.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_SCOPES+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_SCOPES__FLOWSCOPES_+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_SCOPES+++`
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_IMPLICIT_SCOPES__FLOWSCOPES_+++`
 endif::add-copy-button-to-env-var[]
---|`Map<String,String>` 
+--
+|Map<String,String>
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-authorizationurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-authorizationurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.authorizationUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-authorizationurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-authorizationurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.authorizationUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.authorizationUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.authorizationUrl
+Authorization endpoint URL. Required for the implicit and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_AUTHORIZATIONURL+++[]
@@ -1026,16 +932,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_AUTHORIZATIONURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-tokenurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-tokenurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.tokenUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-tokenurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-tokenurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.tokenUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.tokenUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.tokenUrl
+Token endpoint URL. Required for the password, client credentials and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_TOKENURL+++[]
@@ -1043,16 +953,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_TOKENURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-refreshurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-refreshurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.refreshUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-refreshurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-refreshurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.refreshUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.refreshUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.refreshUrl
+Endpoint URL for refreshing an access token.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_REFRESHURL+++[]
@@ -1060,33 +974,41 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_REFRESHURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-scopes-flowscopes]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-scopes-flowscopes[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.scopes]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-scopes-flowscopes]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-password-scopes-flowscopes[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.scopes."flowScopes"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.password.scopes."flowScopes"+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.scopes
+OAuth scopes available in this flow, keyed by scope name with a description for each scope.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_SCOPES+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_SCOPES__FLOWSCOPES_+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_SCOPES+++`
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_PASSWORD_SCOPES__FLOWSCOPES_+++`
 endif::add-copy-button-to-env-var[]
---|`Map<String,String>` 
+--
+|Map<String,String>
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-authorizationurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-authorizationurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.authorizationUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-authorizationurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-authorizationurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.authorizationUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.authorizationUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.authorizationUrl
+Authorization endpoint URL. Required for the implicit and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_AUTHORIZATIONURL+++[]
@@ -1094,16 +1016,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_AUTHORIZATIONURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-tokenurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-tokenurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.tokenUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-tokenurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-tokenurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.tokenUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.tokenUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.tokenUrl
+Token endpoint URL. Required for the password, client credentials and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_TOKENURL+++[]
@@ -1111,16 +1037,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_TOKENURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-refreshurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-refreshurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.refreshUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-refreshurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-refreshurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.refreshUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.refreshUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.refreshUrl
+Endpoint URL for refreshing an access token.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_REFRESHURL+++[]
@@ -1128,33 +1058,41 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_REFRESHURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-scopes-flowscopes]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-scopes-flowscopes[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.scopes]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-scopes-flowscopes]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-clientcredentials-scopes-flowscopes[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.scopes."flowScopes"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.clientCredentials.scopes."flowScopes"+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.scopes
+OAuth scopes available in this flow, keyed by scope name with a description for each scope.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_SCOPES+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_SCOPES__FLOWSCOPES_+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_SCOPES+++`
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_CLIENTCREDENTIALS_SCOPES__FLOWSCOPES_+++`
 endif::add-copy-button-to-env-var[]
---|`Map<String,String>` 
+--
+|Map<String,String>
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-authorizationurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-authorizationurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.authorizationUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-authorizationurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-authorizationurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.authorizationUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.authorizationUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.authorizationUrl
+Authorization endpoint URL. Required for the implicit and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_AUTHORIZATIONURL+++[]
@@ -1162,16 +1100,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_AUTHORIZATIONURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-tokenurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-tokenurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.tokenUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-tokenurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-tokenurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.tokenUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.tokenUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.tokenUrl
+Token endpoint URL. Required for the password, client credentials and authorization code flows.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_TOKENURL+++[]
@@ -1179,16 +1121,20 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_TOKENURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-refreshurl]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-refreshurl[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.refreshUrl]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-refreshurl]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-refreshurl[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.refreshUrl+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.refreshUrl+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.refreshUrl
+Endpoint URL for refreshing an access token.
+
 
 ifdef::add-copy-button-to-env-var[]
 Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_REFRESHURL+++[]
@@ -1196,24 +1142,773 @@ endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_REFRESHURL+++`
 endif::add-copy-button-to-env-var[]
---|string 
+--
+|string
 |
 
-
-a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-scopes-flowscopes]]`link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-scopes-flowscopes[quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.scopes]`
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-scopes-flowscopes]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-flows-authorizationcode-scopes-flowscopes[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.scopes."flowScopes"+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".flows.authorizationCode.scopes."flowScopes"+++[]
+endif::add-copy-button-to-config-props[]
 
 
 [.description]
 --
-Flow.scopes
+OAuth scopes available in this flow, keyed by scope name with a description for each scope.
+
 
 ifdef::add-copy-button-to-env-var[]
-Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_SCOPES+++[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_SCOPES__FLOWSCOPES_+++[]
 endif::add-copy-button-to-env-var[]
 ifndef::add-copy-button-to-env-var[]
-Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_SCOPES+++`
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__FLOWS_AUTHORIZATIONCODE_SCOPES__FLOWSCOPES_+++`
 endif::add-copy-button-to-env-var[]
---|`Map<String,String>` 
+--
+|Map<String,String>
+|
+
+a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-open-id-connect-url]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-client-openapi-properties-components-securityschemes-scheme-open-id-connect-url[`+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".open-id-connect-url+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.client.openapi.properties.components.securitySchemes."scheme".open-id-connect-url+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+URL of the provider's discovery document. Required for an `openIdConnect` scheme.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__OPEN_ID_CONNECT_URL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CLIENT_OPENAPI_PROPERTIES_COMPONENTS_SECURITYSCHEMES__SCHEME__OPEN_ID_CONNECT_URL+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-active]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-active[`+++quarkus.jimmer.active+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.active+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".active+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".active+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether the Jimmer SQL client for this datasource is active at runtime. Set to `false` to deactivate the client independently of its JDBC datasource.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ACTIVE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_ACTIVE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++`true` for an active JDBC datasource, `false` otherwise+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-show-sql]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-show-sql[`+++quarkus.jimmer.show-sql+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.show-sql+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".show-sql+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".show-sql+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to log SQL statements executed by Jimmer.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_SHOW_SQL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_SHOW_SQL+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-pretty-sql]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-pretty-sql[`+++quarkus.jimmer.pretty-sql+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.pretty-sql+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".pretty-sql+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".pretty-sql+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to format SQL across multiple lines. A custom `SqlFormatter` bean takes precedence.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_PRETTY_SQL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_PRETTY_SQL+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-inline-sql-variables]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-inline-sql-variables[`+++quarkus.jimmer.inline-sql-variables+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.inline-sql-variables+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".inline-sql-variables+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".inline-sql-variables+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to display bound parameter values inline when using the built-in pretty SQL formatter.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_INLINE_SQL_VARIABLES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_INLINE_SQL_VARIABLES+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-dialect]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-dialect[`+++quarkus.jimmer.dialect+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.dialect+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".dialect+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".dialect+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Fully qualified class name of the Jimmer SQL dialect. The class must have a public no-argument constructor. By default, the extension resolves the dialect from the datasource configuration or JDBC metadata.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DIALECT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DIALECT+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-reference-fetch-type]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-reference-fetch-type[`+++quarkus.jimmer.default-reference-fetch-type+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-reference-fetch-type+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-reference-fetch-type+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-reference-fetch-type+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Default fetch strategy for to-one associations. Use `SELECT` for a separate query, `JOIN_IF_NO_CACHE` to join when no association cache is available, or `JOIN_ALWAYS` to join.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_REFERENCE_FETCH_TYPE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_REFERENCE_FETCH_TYPE+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`auto`, `select`, `join-if-no-cache`, `join-always`
+|`+++select+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-max-join-fetch-depth]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-max-join-fetch-depth[`+++quarkus.jimmer.max-join-fetch-depth+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.max-join-fetch-depth+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".max-join-fetch-depth+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".max-join-fetch-depth+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Maximum number of nested to-one associations to fetch with joins.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_MAX_JOIN_FETCH_DEPTH+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_MAX_JOIN_FETCH_DEPTH+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++3+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-dissociation-action-checkable]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-dissociation-action-checkable[`+++quarkus.jimmer.default-dissociation-action-checkable+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-dissociation-action-checkable+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-dissociation-action-checkable+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-dissociation-action-checkable+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to check for existing child rows when an association has no explicit dissociation action. Jimmer uses `CHECK` when enabled and `LAX` when disabled.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_DISSOCIATION_ACTION_CHECKABLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_DISSOCIATION_ACTION_CHECKABLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-id-only-target-checking-level]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-id-only-target-checking-level[`+++quarkus.jimmer.id-only-target-checking-level+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.id-only-target-checking-level+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".id-only-target-checking-level+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".id-only-target-checking-level+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Which association targets to check for existence when a save command references them only by ID. `NONE` skips this check by default. `FAKE` checks associations without a physical foreign key. `ALL` checks every association.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_ID_ONLY_TARGET_CHECKING_LEVEL+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_ID_ONLY_TARGET_CHECKING_LEVEL+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`none`, `fake`, `all`
+|`+++none+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-enum-strategy]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-enum-strategy[`+++quarkus.jimmer.default-enum-strategy+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-enum-strategy+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-enum-strategy+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-enum-strategy+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to store enum values by name or ordinal when the enum has no explicit mapping.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_ENUM_STRATEGY+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_ENUM_STRATEGY+++`
+endif::add-copy-button-to-env-var[]
+--
+a|`name`, `ordinal`
+|`+++name+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-schema]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-schema[`+++quarkus.jimmer.default-schema+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-schema+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-schema+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-schema+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Schema used by Jimmer's default schema strategy for entity tables, association tables and system tables.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_SCHEMA+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_SCHEMA+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-batch-size]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-batch-size[`+++quarkus.jimmer.default-batch-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-batch-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-batch-size+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-batch-size+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Default number of keys to load per fetch batch. Collection associations use `default-list-batch-size`.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_BATCH_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_BATCH_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++128+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-in-list-padding-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-in-list-padding-enabled[`+++quarkus.jimmer.in-list-padding-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.in-list-padding-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".in-list-padding-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".in-list-padding-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to repeat the last value in an SQL `IN` list to reduce the number of distinct statement shapes.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_IN_LIST_PADDING_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_IN_LIST_PADDING_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-expanded-in-list-padding-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-expanded-in-list-padding-enabled[`+++quarkus.jimmer.expanded-in-list-padding-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.expanded-in-list-padding-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".expanded-in-list-padding-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".expanded-in-list-padding-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to pad tuple `IN` predicates when the dialect requires expanding them into individual comparisons.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_EXPANDED_IN_LIST_PADDING_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_EXPANDED_IN_LIST_PADDING_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-default-list-batch-size]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-default-list-batch-size[`+++quarkus.jimmer.default-list-batch-size+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.default-list-batch-size+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".default-list-batch-size+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".default-list-batch-size+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Default number of parent keys to load per batch when fetching a collection association.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DEFAULT_LIST_BATCH_SIZE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DEFAULT_LIST_BATCH_SIZE+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++16+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-dissociation-logical-delete-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-dissociation-logical-delete-enabled[`+++quarkus.jimmer.dissociation-logical-delete-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.dissociation-logical-delete-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".dissociation-logical-delete-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".dissociation-logical-delete-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether a save command may logically delete detached child entities that support logical deletion and have the `DELETE` dissociation action.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DISSOCIATION_LOGICAL_DELETE_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DISSOCIATION_LOGICAL_DELETE_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-offset-optimizing-threshold]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-offset-optimizing-threshold[`+++quarkus.jimmer.offset-optimizing-threshold+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.offset-optimizing-threshold+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".offset-optimizing-threshold+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".offset-optimizing-threshold+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Minimum pagination offset at which Jimmer can fetch the page's IDs first, then join to the full rows.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_OFFSET_OPTIMIZING_THRESHOLD+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_OFFSET_OPTIMIZING_THRESHOLD+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++2147483647+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-reverse-sort-optimization-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-reverse-sort-optimization-enabled[`+++quarkus.jimmer.reverse-sort-optimization-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.reverse-sort-optimization-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".reverse-sort-optimization-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".reverse-sort-optimization-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to fetch a page near the end of an ordered result in reverse order, then restore the requested order.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_REVERSE_SORT_OPTIMIZATION_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_REVERSE_SORT_OPTIMIZATION_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-is-foreign-key-enabled-by-default]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-is-foreign-key-enabled-by-default[`+++quarkus.jimmer.is-foreign-key-enabled-by-default+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.is-foreign-key-enabled-by-default+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".is-foreign-key-enabled-by-default+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".is-foreign-key-enabled-by-default+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether Jimmer assumes associations use physical foreign keys when the mapping leaves the foreign key type unspecified and the dialect supports foreign keys.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_IS_FOREIGN_KEY_ENABLED_BY_DEFAULT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_IS_FOREIGN_KEY_ENABLED_BY_DEFAULT+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-max-command-join-count]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-max-command-join-count[`+++quarkus.jimmer.max-command-join-count+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.max-command-join-count+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".max-command-join-count+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".max-command-join-count+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Maximum association depth a mutation can traverse in one SQL statement before querying IDs separately. Valid values range from 0 to 8.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_MAX_COMMAND_JOIN_COUNT+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_MAX_COMMAND_JOIN_COUNT+++`
+endif::add-copy-button-to-env-var[]
+--
+|int
+|`+++2+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-mutation-transaction-required]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-mutation-transaction-required[`+++quarkus.jimmer.mutation-transaction-required+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.mutation-transaction-required+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".mutation-transaction-required+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".mutation-transaction-required+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether Jimmer mutation commands require an active transaction.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_MUTATION_TRANSACTION_REQUIRED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_MUTATION_TRANSACTION_REQUIRED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-target-transferable]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-target-transferable[`+++quarkus.jimmer.target-transferable+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.target-transferable+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".target-transferable+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".target-transferable+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether a save command may move an existing child entity to a different parent by default.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_TARGET_TRANSFERABLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_TARGET_TRANSFERABLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-explicit-batch-enabled]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-explicit-batch-enabled[`+++quarkus.jimmer.explicit-batch-enabled+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.explicit-batch-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".explicit-batch-enabled+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".explicit-batch-enabled+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to allow JDBC batching for dialects that require an explicit opt-in, such as MySQL.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_EXPLICIT_BATCH_ENABLED+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_EXPLICIT_BATCH_ENABLED+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-dumb-batch-acceptable]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-dumb-batch-acceptable[`+++quarkus.jimmer.dumb-batch-acceptable+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.dumb-batch-acceptable+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".dumb-batch-acceptable+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".dumb-batch-acceptable+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether to allow JDBC batching when the dialect cannot reliably report generated IDs or affected row counts for each statement in a batch.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DUMB_BATCH_ACCEPTABLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DUMB_BATCH_ACCEPTABLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++false+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-constraint-violation-translatable]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-constraint-violation-translatable[`+++quarkus.jimmer.constraint-violation-translatable+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.constraint-violation-translatable+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".constraint-violation-translatable+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".constraint-violation-translatable+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Whether Jimmer investigates database constraint violations to produce specific save exceptions, such as a uniqueness violation.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_CONSTRAINT_VIOLATION_TRANSLATABLE+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_CONSTRAINT_VIOLATION_TRANSLATABLE+++`
+endif::add-copy-button-to-env-var[]
+--
+|boolean
+|`+++true+++`
+
+a| [[quarkus-jimmer_quarkus-jimmer-executor-context-prefixes]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-executor-context-prefixes[`+++quarkus.jimmer.executor-context-prefixes+++`]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.executor-context-prefixes+++[]
+endif::add-copy-button-to-config-props[]
+
+
+`+++quarkus.jimmer."datasource-name".executor-context-prefixes+++`
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer."datasource-name".executor-context-prefixes+++[]
+endif::add-copy-button-to-config-props[]
+
+[.description]
+--
+Package or class name prefixes used to select application stack frames for the SQL executor context. SQL logging includes matching frames.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_EXECUTOR_CONTEXT_PREFIXES+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_EXECUTOR_CONTEXT_PREFIXES+++`
+endif::add-copy-button-to-env-var[]
+--
+|list of string
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-database-validation-catalog]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-database-validation-catalog[[.line-through]#`+++quarkus.jimmer.database-validation.catalog+++`#]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.database-validation.catalog+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+_This property is deprecated: Jimmer resolves the catalog from the mapping and database connection._
+
+Legacy catalog override. This setting has no effect on validation.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_CATALOG+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_CATALOG+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
+|
+
+a| [[quarkus-jimmer_quarkus-jimmer-database-validation-schema]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-database-validation-schema[[.line-through]#`+++quarkus.jimmer.database-validation.schema+++`#]##
+ifdef::add-copy-button-to-config-props[]
+config_property_copy_button:+++quarkus.jimmer.database-validation.schema+++[]
+endif::add-copy-button-to-config-props[]
+
+
+[.description]
+--
+_This property is deprecated: Jimmer resolves the schema from the mapping and database connection._
+
+Legacy schema override. This setting has no effect on validation.
+
+
+ifdef::add-copy-button-to-env-var[]
+Environment variable: env_var_with_copy_button:+++QUARKUS_JIMMER_DATABASE_VALIDATION_SCHEMA+++[]
+endif::add-copy-button-to-env-var[]
+ifndef::add-copy-button-to-env-var[]
+Environment variable: `+++QUARKUS_JIMMER_DATABASE_VALIDATION_SCHEMA+++`
+endif::add-copy-button-to-env-var[]
+--
+|string
 |
 
 |===
+

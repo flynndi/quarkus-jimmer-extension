@@ -15,7 +15,7 @@ class MissingRestMapperTest {
             .setExcludedDependencies(OptionalIntegrationTestSupport.withoutHttp())
             .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
-            .overrideConfigKey("quarkus.jimmer.error-translator.disabled", "false")
+            .overrideConfigKey("quarkus.jimmer.error-translator.enabled", "true")
             .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
                     "quarkus.jimmer.error-translator",
                     "quarkus-rest"));

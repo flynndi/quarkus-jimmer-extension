@@ -46,13 +46,13 @@ public class JimmerDevUIService {
 
     public Map<String, Object> getClients() {
         List<Map<String, Object>> clients = new ArrayList<>();
-        if (buildTimeConfig.enable()) {
+        if (buildTimeConfig.enabled()) {
             for (String name : clientNames()) {
                 clients.add(snapshot(name).summary());
             }
         }
         String interval = runtimeConfig.transactionCacheOperatorFixedDelay();
-        return Map.of("enabled", buildTimeConfig.enable(), "language", buildTimeConfig.language(), "clients", clients,
+        return Map.of("enabled", buildTimeConfig.enabled(), "language", buildTimeConfig.language(), "clients", clients,
                 "cacheRetry", Map.of("interval", interval,
                         "intervalEnabled", !"off".equalsIgnoreCase(interval) && !"disabled".equalsIgnoreCase(interval),
                         // Read configuration only: resolving a Scheduler bean could initialize an optional integration.
@@ -62,7 +62,7 @@ public class JimmerDevUIService {
 
     public Map<String, Object> getClient(String name) {
         String selectedName = name == null ? DataSourceUtil.DEFAULT_DATASOURCE_NAME : name;
-        if (!buildTimeConfig.enable()) {
+        if (!buildTimeConfig.enabled()) {
             Map<String, Object> result = summary(selectedName, null, "unavailable", "Jimmer is disabled.");
             result.put("configured", Map.of());
             result.put("actual", null);
@@ -126,7 +126,7 @@ public class JimmerDevUIService {
     }
 
     private Class<?> clientType() {
-        return "kotlin".equals(buildTimeConfig.language()) ? KSqlClient.class : JSqlClient.class;
+        return "kotlin".equalsIgnoreCase(buildTimeConfig.language()) ? KSqlClient.class : JSqlClient.class;
     }
 
     private Snapshot snapshot(String name) {

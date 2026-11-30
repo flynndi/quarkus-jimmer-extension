@@ -24,7 +24,7 @@ public final class JimmerConfigValidator {
     }
 
     public static void validateBuildTime(JimmerBuildTimeConfig config) {
-        if (!config.enable()) {
+        if (!config.enabled()) {
             return;
         }
         Problems problems = new Problems();

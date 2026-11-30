@@ -35,5 +35,5 @@ quarkus:
       trigger-type: TRANSACTION_ONLY
     transaction-cache-operator-fixed-delay: "off"
     error-translator:
-      disabled: false
+      enabled: true
       http-status: 500

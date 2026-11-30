@@ -9,13 +9,11 @@ import java.util.function.Consumer
 import javax.sql.DataSource
 
 /**
- * Convenience factory for building independent SQL clients outside the extension's synthetic CDI beans
- * (for example, when {@code quarkus.jimmer.enable=false}).
- * <p>
- * Standard applications should inject {@link JSqlClient} or {@link KSqlClient} (with optional
- * {@code @DataSource} qualifiers) so ArC manages client lifecycles. Clients returned here are not CDI beans:
- * {@code CacheOperator} beans are not inherited automatically, and {@code @Dependent} SPI instances resolved
- * for these clients are not destroyed by the container.
+ * Builds independent SQL clients, including when `quarkus.jimmer.enabled=false`.
+ *
+ * Inject [JSqlClient] or [KSqlClient] for an ArC-managed client. Use `@DataSource` to select a named data source.
+ * For an independent client, configure its cache operator explicitly. The caller owns the lifecycle of
+ * any `@Dependent` plugins used by that client.
  */
 object SqlClients {
 

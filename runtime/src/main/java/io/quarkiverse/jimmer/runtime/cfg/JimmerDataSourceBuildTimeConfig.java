@@ -9,7 +9,8 @@ import io.smallrye.config.WithDefault;
 public interface JimmerDataSourceBuildTimeConfig {
 
     /**
-     * jimmer.triggerType
+     * The source of Jimmer change events for this datasource. {@code BINLOG_ONLY} accepts events
+     * from the database change log. Transaction triggers also enable the transaction cache operator.
      */
     @WithDefault("BINLOG_ONLY")
     TriggerType triggerType();

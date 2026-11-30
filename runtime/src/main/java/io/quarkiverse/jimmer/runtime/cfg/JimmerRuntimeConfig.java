@@ -1,23 +1,29 @@
 package io.quarkiverse.jimmer.runtime.cfg;
 
-import java.util.*;
+import java.util.Map;
+import java.util.Optional;
 
 import org.babyfish.jimmer.sql.runtime.DatabaseValidationMode;
 
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import io.quarkus.runtime.annotations.ConfigDocDefault;
+import io.quarkus.runtime.annotations.ConfigDocIgnore;
 import io.quarkus.runtime.annotations.ConfigDocMapKey;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
-import io.smallrye.config.*;
+import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithDefault;
+import io.smallrye.config.WithDefaults;
+import io.smallrye.config.WithParentName;
+import io.smallrye.config.WithUnnamedKey;
 
 @ConfigMapping(prefix = "quarkus.jimmer")
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
 public interface JimmerRuntimeConfig {
 
     /**
-     * Datasource.
+     * SQL client settings for the default and named data sources.
      */
     @ConfigDocMapKey("datasource-name")
     @WithParentName
@@ -34,14 +40,18 @@ public interface JimmerRuntimeConfig {
     String transactionCacheOperatorFixedDelay();
 
     /**
-     * Database validation mode. If absent, the deprecated database-validation.mode setting is used.
+     * How Jimmer checks entity mappings against the database when it builds a SQL client.
+     * {@code NONE} skips the check, {@code WARNING} logs mismatches, and {@code ERROR} fails client creation.
+     * If unset, Jimmer uses the legacy {@code quarkus.jimmer.database-validation.mode} value.
      */
     @WithDefault("${quarkus.jimmer.database-validation.mode:NONE}")
     @ConfigDocDefault("NONE")
     DatabaseValidationMode databaseValidationMode();
 
     /**
-     * jimmer.databaseValidation
+     * Legacy database validation settings.
+     *
+     * @deprecated Use {@code quarkus.jimmer.database-validation-mode}.
      */
     @Deprecated
     DatabaseValidation databaseValidation();
@@ -51,19 +61,24 @@ public interface JimmerRuntimeConfig {
     interface DatabaseValidation {
 
         /**
-         * mode
+         * Fallback used when {@code quarkus.jimmer.database-validation-mode} is absent.
          */
+        @ConfigDocIgnore
         @WithDefault("NONE")
         DatabaseValidationMode mode();
 
         /**
-         * catalog
+         * Legacy catalog override. This setting has no effect on validation.
+         *
+         * @deprecated Jimmer resolves the catalog from the mapping and database connection.
          */
         @Deprecated
         Optional<String> catalog();
 
         /**
-         * schema
+         * Legacy schema override. This setting has no effect on validation.
+         *
+         * @deprecated Jimmer resolves the schema from the mapping and database connection.
          */
         @Deprecated
         Optional<String> schema();

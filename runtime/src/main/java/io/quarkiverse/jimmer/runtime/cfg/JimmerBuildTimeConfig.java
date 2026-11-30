@@ -19,13 +19,15 @@ import io.smallrye.config.WithUnnamedKey;
 public interface JimmerBuildTimeConfig {
 
     /**
-     * jimmer.enable
+     * Whether to register Jimmer's managed SQL clients, repositories, and optional integrations at build time.
+     * Applications can still create independent clients with {@code SqlClients} when this is disabled.
      */
     @WithDefault("true")
-    boolean enable();
+    boolean enabled();
 
     /**
-     * Language of the managed SQL clients. Kotlin requires the optional jimmer-sql-kotlin dependency.
+     * Language of the managed SQL clients and repositories, either {@code java} or {@code kotlin}.
+     * Kotlin requires the {@code jimmer-sql-kotlin} dependency.
      */
     @WithDefault("java")
     String language();
@@ -36,6 +38,7 @@ public interface JimmerBuildTimeConfig {
      */
     Optional<String> microServiceName();
 
+    /** Settings fixed at build time for the default and named data sources. */
     @ConfigDocMapKey("datasource-name")
     @WithParentName
     @WithDefaults
@@ -43,7 +46,7 @@ public interface JimmerBuildTimeConfig {
     Map<String, JimmerDataSourceBuildTimeConfig> dataSources();
 
     /**
-     * jimmer.errorTranslator
+     * How Quarkus REST maps Jimmer code-based exceptions to JSON error responses.
      */
     Optional<ErrorTranslator> errorTranslator();
 
@@ -51,25 +54,26 @@ public interface JimmerBuildTimeConfig {
     interface ErrorTranslator {
 
         /**
-         * Disables Jimmer's REST exception mappers. Set to false to enable them when using quarkus-rest-jackson.
+         * Whether to register REST exception mappers for Jimmer code-based exceptions.
+         * Requires {@code quarkus-rest-jackson}.
          */
-        @WithDefault("true")
-        boolean disabled();
+        @WithDefault("false")
+        boolean enabled();
 
         /**
-         * httpStatus
+         * HTTP status used for Jimmer code-based exceptions in JSON responses and generated OpenAPI documents.
          */
         @WithDefault("500")
         int httpStatus();
 
         /**
-         * debugInfoSupported
+         * Whether error responses include exception messages, stack frames, and nested causes.
          */
         @WithDefault("false")
         boolean debugInfoSupported();
 
         /**
-         * debugInfoMaxStackTraceCount
+         * Maximum number of stack frames to include for each exception when debug information is enabled.
          */
         @WithDefault("2147483647")
         int debugInfoMaxStackTraceCount();

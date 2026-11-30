@@ -50,7 +50,7 @@ when the application needs Quartz. Quarkus selects the scheduler implementation 
 |String Fetcher compilation |`org.antlr:antlr4-runtime` |Required when using Jimmer's `FetcherCompiler`; normal Java/Kotlin SQL and generated Fetchers do not need it
 |Transaction-cache periodic retry |`io.quarkus:quarkus-scheduler` or `io.quarkus:quarkus-quartz` |A managed datasource uses transaction triggers; interval defaults to `5s`, and `off` disables retry
 |Redis / Caffeine cache adapters |`io.quarkus:quarkus-redis-client` / `io.quarkus:quarkus-caffeine` as used by the application |Explicit application cache factory or binders; installing a dependency does not enable caching
-|REST exception translation |`io.quarkus:quarkus-rest-jackson` |Set `quarkus.jimmer.error-translator.disabled=false`
+|REST exception translation |`io.quarkus:quarkus-rest-jackson` |Set `quarkus.jimmer.error-translator.enabled=true`
 |OpenAPI and TypeScript generation |`org.babyfish.jimmer:jimmer-client:0.12.5` |Call the generators with resolved metadata; no HTTP dependency or endpoint path is required
 |OpenAPI and TypeScript endpoints |The generation library, HTTP support and JAX-RS/Quarkus REST metadata APIs, normally supplied by `io.quarkus:quarkus-rest` |Explicitly configure the endpoint paths
 |Swagger UI |`io.quarkus:quarkus-swagger-ui` |Configure `quarkus.swagger-ui.urls` to reference a document; production also requires `always-include=true`
@@ -88,8 +88,8 @@ in progress before closing their clients; subsequent calls are rejected. ID coll
 are serialized as JSON through the application's mapper, including string/UUID IDs and associated-entity tuples.
 Custom mappers must retain Jimmer's Jackson support for immutable entity values.
 
-REST exception translation is now disabled by default. Enable it explicitly with
-`quarkus.jimmer.error-translator.disabled=false`; setting only its status code or debug options does not enable it.
+Jimmer is enabled by default. To disable the extension at build time, set `quarkus.jimmer.enabled=false`.
+REST exception translation is opt-in. Set `quarkus.jimmer.error-translator.enabled=true` to register its mappers.
 It requires REST Jackson and returns `application/json`. Core Jackson support alone does not install a REST JSON writer.
 
 Applications upgrading from the previous defaults must declare the extensions they use. Client generation
@@ -353,8 +353,9 @@ CDI-managed clients are application-scoped: ArC creates the underlying client la
 Each datasource has one managed client.
 Injecting a proxy alone does not initialize the client or validate its active state; invoking an inactive client fails on first use.
 Construction failures are reported as CDI creation errors with the underlying cause preserved.
-Constructing a legacy or current repository also leaves its SQL client uninitialized.
-Database validation runs when the client is first used; application-managed schema initialization must finish before the first repository operation.
+Constructing a legacy or current repository leaves its managed SQL client uninitialized.
+On first use, Jimmer builds the client and applies `quarkus.jimmer.database-validation-mode`.
+The default, `NONE`, skips schema checks. For a mapping mismatch, `WARNING` logs the problem and `ERROR` fails client creation.
 
 Named Jimmer clients use the corresponding Quarkus `@DataSource("name")` qualifier and do not require a default datasource.
 SQL client beans have no CDI bean name or `@Named` alias.
@@ -471,7 +472,7 @@ keep their normal transaction semantics.
 Generic matching follows CDI rules: `EntityEvent<Parent>` does not subscribe to every subtype; use
 `EntityEvent<? extends Parent>` for that purpose. Types introduced only at runtime, outside the build-time
 entity index, retain wildcard event delivery but cannot support concrete generic subscriptions.
-Manual clients created with `quarkus.jimmer.enable=false` also retain wildcard delivery; concrete subscriptions
+Manual clients created with `quarkus.jimmer.enabled=false` also retain wildcard delivery; concrete subscriptions
 require the extension's build-time event integration to be enabled.
 
 [[transaction-cache]]

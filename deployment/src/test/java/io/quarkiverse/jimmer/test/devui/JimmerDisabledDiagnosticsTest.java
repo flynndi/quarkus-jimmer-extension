@@ -16,7 +16,7 @@ class JimmerDisabledDiagnosticsTest {
     void disabledDiagnosticsNeedNoArcContainer() {
         var config = new SmallRyeConfigBuilder().addDefaultInterceptors()
                 .withMapping(JimmerBuildTimeConfig.class).withMapping(JimmerRuntimeConfig.class)
-                .withDefaultValue("quarkus.jimmer.enable", "false").build();
+                .withDefaultValue("quarkus.jimmer.enabled", "false").build();
         var diagnostics = new JimmerDevUIService(config.getConfigMapping(JimmerBuildTimeConfig.class),
                 config.getConfigMapping(JimmerRuntimeConfig.class));
         assertEquals(false, diagnostics.getClients().get("enabled"));

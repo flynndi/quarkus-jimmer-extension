@@ -31,7 +31,7 @@ class HttpFeaturesEnabledTest {
             .overrideConfigKey("quarkus.http.non-application-root-path", "internal")
             .overrideConfigKey("quarkus.jimmer.client.openapi.path", "docs/spec.yml")
             .overrideConfigKey("quarkus.jimmer.client.ts.path", "docs/typescript.zip")
-            .overrideConfigKey("quarkus.jimmer.error-translator.disabled", "false")
+            .overrideConfigKey("quarkus.jimmer.error-translator.enabled", "true")
             .overrideConfigKey("quarkus.jimmer.error-translator.http-status", "409");
 
     @TestHTTPResource

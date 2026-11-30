@@ -65,7 +65,7 @@ class JimmerMicroserviceProcessorTest {
     void disabledMicroservicesDoNotRequireTheFetcherCompiler() {
         var capabilities = new Capabilities(Set.of(Capability.VERTX_HTTP, Capability.JACKSON));
         for (var config : List.of(config(Map.of()), config(Map.of(
-                "quarkus.jimmer.enable", "false", "quarkus.jimmer.micro-service-name", "inventory")))) {
+                "quarkus.jimmer.enabled", "false", "quarkus.jimmer.micro-service-name", "inventory")))) {
             List<AdditionalBeanBuildItem> beans = new ArrayList<>();
             List<AdditionalIndexedClassesBuildItem> indexed = new ArrayList<>();
             List<ExcludedTypeBuildItem> excluded = new ArrayList<>();

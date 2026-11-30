@@ -76,7 +76,7 @@ final class JimmerClientProcessor {
             LaunchModeBuildItem launchMode,
             TypeScriptRecorder ts, OpenApiRecorder openapi,
             BuildProducer<RouteBuildItem> routes, BuildProducer<JimmerClientEndpointBuildItem> registries) {
-        if (!config.enable()) {
+        if (!config.enabled()) {
             return;
         }
         // Arc's validation step may run later than route construction; reject invalid paths before using them here.
