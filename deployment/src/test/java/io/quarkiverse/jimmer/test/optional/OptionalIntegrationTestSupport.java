@@ -1,5 +1,8 @@
 package io.quarkiverse.jimmer.test.optional;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import java.io.IOException;
 import java.net.JarURLConnection;
 import java.net.URISyntaxException;
@@ -14,6 +17,7 @@ import java.util.stream.Stream;
 import io.quarkus.bootstrap.classloading.ClassPathElement;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 import io.quarkus.maven.dependency.ArtifactKey;
+import io.quarkus.runtime.configuration.ConfigurationException;
 import io.quarkus.test.QuarkusExtensionTest;
 
 final class OptionalIntegrationTestSupport {
@@ -128,11 +132,21 @@ final class OptionalIntegrationTestSupport {
         return Set.of(ArtifactKey.of("org.antlr", "antlr4-runtime"));
     }
 
-    static String messages(Throwable failure) {
-        StringBuilder messages = new StringBuilder();
+    static void assertConfigurationFailure(Throwable failure, String... expectedMessages) {
+        StringBuilder diagnostics = new StringBuilder();
+        boolean configurationFailure = false;
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-            messages.append(cause.getMessage()).append('\n');
+            assertFalse(cause instanceof LinkageError, cause::toString);
+            diagnostics.append(cause).append('\n');
+            // Quarkus can deliver a nested exception loaded by the application class loader.
+            configurationFailure |= ConfigurationException.class.getName().equals(cause.getClass().getName());
         }
-        return messages.toString();
+        String messages = diagnostics.toString();
+        assertTrue(configurationFailure, messages);
+        assertFalse(messages.contains("NoClassDefFoundError"), messages);
+        assertFalse(messages.contains("ClassNotFoundException"), messages);
+        for (String expected : expectedMessages) {
+            assertTrue(messages.contains(expected), messages);
+        }
     }
 }

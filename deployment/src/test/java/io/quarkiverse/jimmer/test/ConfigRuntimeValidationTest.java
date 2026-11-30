@@ -1,14 +1,16 @@
 package io.quarkiverse.jimmer.test;
 
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import io.quarkus.runtime.configuration.ConfigurationException;
+import io.quarkus.runtime.util.ExceptionUtil;
 import io.quarkus.test.QuarkusExtensionTest;
 
 class ConfigRuntimeValidationTest {
@@ -28,12 +30,11 @@ class ConfigRuntimeValidationTest {
             .overrideConfigKey("quarkus.jimmer.books.default-reference-fetch-type", "AUTO")
             .overrideConfigKey("quarkus.jimmer.books.dialect", "java.lang.String")
             .assertException(failure -> {
-                StringWriter diagnostic = new StringWriter();
-                failure.printStackTrace(new PrintWriter(diagnostic));
-                String message = diagnostic.toString();
+                String message = assertInstanceOf(ConfigurationException.class, ExceptionUtil.getRootCause(failure))
+                        .getMessage();
                 assertTrue(message.contains("quarkus.jimmer.default-batch-size"), message);
-                for (String key : new String[] { "default-list-batch-size", "offset-optimizing-threshold",
-                        "max-command-join-count", "default-reference-fetch-type", "dialect" }) {
+                for (String key : List.of("default-list-batch-size", "offset-optimizing-threshold", "max-command-join-count",
+                        "default-reference-fetch-type", "dialect")) {
                     assertTrue(message.contains("quarkus.jimmer.\"books\"." + key), message);
                 }
             });

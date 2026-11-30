@@ -18,6 +18,8 @@ import org.babyfish.jimmer.meta.ImmutableType;
 import org.babyfish.jimmer.sql.cache.CacheTracker;
 import org.babyfish.jimmer.sql.cache.RemoteKeyPrefixProvider;
 import org.babyfish.jimmer.sql.cache.redisson.RedissonCacheTracker;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -28,10 +30,17 @@ import org.redisson.config.Config;
 
 import io.quarkiverse.jimmer.it.entity.UserRole;
 import io.quarkus.test.junit.QuarkusIntegrationTest;
+import io.quarkus.test.junit.QuarkusTestProfile;
+import io.quarkus.test.junit.TestProfile;
 import tools.jackson.databind.json.JsonMapper;
 
 @QuarkusIntegrationTest
+@TestProfile(JimmerHttpIT.ColdStartProfile.class)
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 public class JimmerHttpIT extends JimmerHttpTestCase {
+
+    public static class ColdStartProfile implements QuarkusTestProfile {
+    }
 
     @ParameterizedTest
     @ValueSource(booleans = { false, true })

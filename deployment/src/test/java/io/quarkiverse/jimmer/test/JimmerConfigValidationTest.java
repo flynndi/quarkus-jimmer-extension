@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Set;
 
 import org.babyfish.jimmer.sql.dialect.DefaultDialect;
+import org.babyfish.jimmer.sql.runtime.DatabaseValidationMode;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
@@ -77,6 +78,19 @@ class JimmerConfigValidationTest {
                 "quarkus.jimmer.transaction-cache-operator-fixed-delay", "off"));
         assertDoesNotThrow(() -> JimmerConfigValidator.validateDataSources(config.dataSources()));
         assertEquals("off", config.transactionCacheOperatorFixedDelay());
+    }
+
+    @Test
+    void databaseValidationModeDefaultsToNoneAndPrefersTheCurrentKey() {
+        String current = "quarkus.jimmer.database-validation-mode";
+        String legacy = "quarkus.jimmer.database-validation.mode";
+        assertEquals(DatabaseValidationMode.NONE, config(JimmerRuntimeConfig.class, Map.of()).databaseValidationMode());
+        assertEquals(DatabaseValidationMode.ERROR,
+                config(JimmerRuntimeConfig.class, Map.of(current, "ERROR")).databaseValidationMode());
+        assertEquals(DatabaseValidationMode.ERROR,
+                config(JimmerRuntimeConfig.class, Map.of(legacy, "ERROR")).databaseValidationMode());
+        assertEquals(DatabaseValidationMode.NONE,
+                config(JimmerRuntimeConfig.class, Map.of(current, "NONE", legacy, "ERROR")).databaseValidationMode());
     }
 
     @Test

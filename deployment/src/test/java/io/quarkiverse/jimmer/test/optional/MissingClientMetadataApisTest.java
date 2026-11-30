@@ -1,7 +1,5 @@
 package io.quarkiverse.jimmer.test.optional;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import java.util.HashSet;
@@ -29,16 +27,10 @@ class MissingClientMetadataApisTest {
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.client.openapi.path", "schema.yml")
             .overrideConfigKey("quarkus.jimmer.client.ts.path", "client.zip")
-            .assertException(failure -> {
-                String messages = OptionalIntegrationTestSupport.messages(failure);
-                assertTrue(messages.contains("metadata APIs"), messages);
-                assertTrue(messages.contains("quarkus.jimmer.client.openapi.path"), messages);
-                assertTrue(messages.contains("quarkus.jimmer.client.ts.path"), messages);
-                for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
-                    assertFalse(cause instanceof LinkageError,
-                            "Expected configuration validation, not a missing-class failure");
-                }
-            });
+            .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
+                    "metadata APIs",
+                    "quarkus.jimmer.client.openapi.path",
+                    "quarkus.jimmer.client.ts.path"));
 
     @Test
     void httpAloneDoesNotSupplyTheClientMetadataApis() {

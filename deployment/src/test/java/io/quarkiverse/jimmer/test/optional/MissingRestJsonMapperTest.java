@@ -1,6 +1,5 @@
 package io.quarkiverse.jimmer.test.optional;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -16,11 +15,9 @@ class MissingRestJsonMapperTest {
             .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.error-translator.disabled", "false")
-            .assertException(failure -> {
-                String messages = OptionalIntegrationTestSupport.messages(failure);
-                assertTrue(messages.contains("quarkus.jimmer.error-translator.disabled"), messages);
-                assertTrue(messages.contains("quarkus-rest-jackson"), messages);
-            });
+            .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
+                    "quarkus.jimmer.error-translator.disabled",
+                    "quarkus-rest-jackson"));
 
     @Test
     void restWithoutItsJacksonProviderCannotEnableJsonErrorTranslation() {

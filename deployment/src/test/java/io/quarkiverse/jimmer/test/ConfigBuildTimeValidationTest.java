@@ -1,14 +1,16 @@
 package io.quarkiverse.jimmer.test;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.fail;
 
-import java.io.PrintWriter;
-import java.io.StringWriter;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import io.quarkus.dev.config.ConfigurationProblem;
+import io.quarkus.runtime.util.ExceptionUtil;
 import io.quarkus.test.QuarkusExtensionTest;
 
 class ConfigBuildTimeValidationTest {
@@ -21,10 +23,8 @@ class ConfigBuildTimeValidationTest {
             .overrideConfigKey("quarkus.jimmer.language", "scala")
             .overrideConfigKey("quarkus.jimmer.client.ts.indent", "-2")
             .assertException(failure -> {
-                StringWriter diagnostic = new StringWriter();
-                failure.printStackTrace(new PrintWriter(diagnostic));
-                assertTrue(diagnostic.toString().contains("quarkus.jimmer.language"), diagnostic.toString());
-                assertTrue(diagnostic.toString().contains("quarkus.jimmer.client.ts.indent"), diagnostic.toString());
+                var problem = assertInstanceOf(ConfigurationProblem.class, ExceptionUtil.getRootCause(failure));
+                assertEquals(Set.of("quarkus.jimmer.language", "quarkus.jimmer.client.ts.indent"), problem.getConfigKeys());
             });
 
     @Test

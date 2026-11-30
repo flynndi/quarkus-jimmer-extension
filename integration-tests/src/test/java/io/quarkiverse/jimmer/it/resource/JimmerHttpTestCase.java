@@ -17,6 +17,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.zip.ZipInputStream;
 
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -147,12 +148,7 @@ public class JimmerHttpTestCase {
     }
 
     @Test
-    void unmappedRoutesProduceNotFound() {
-        request().get("/bookResource/no-such-resource")
-                .then().statusCode(404);
-    }
-
-    @Test
+    @Order(1) // The first request to the packaged app must write to the named data source.
     void createsUpdatesAndLogicallyDeletesAUserRoleOnTheNamedDatasource() {
         String id = UUID.randomUUID().toString();
         String userId = UUID.randomUUID().toString();

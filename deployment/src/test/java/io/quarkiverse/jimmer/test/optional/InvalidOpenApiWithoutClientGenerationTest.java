@@ -1,7 +1,5 @@
 package io.quarkiverse.jimmer.test.optional;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -19,14 +17,9 @@ class InvalidOpenApiWithoutClientGenerationTest {
             .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.client.openapi.properties.components.securitySchemes.token.type", "http")
-            .assertException(failure -> {
-                String messages = OptionalIntegrationTestSupport.messages(failure);
-                assertTrue(messages.contains("Invalid Jimmer configuration"), messages);
-                assertTrue(messages.contains(
-                        "quarkus.jimmer.client.openapi.properties.components.securitySchemes.\"token\".scheme"), messages);
-                assertFalse(messages.contains("NoClassDefFoundError"), messages);
-                assertFalse(messages.contains("ClassNotFoundException"), messages);
-            });
+            .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
+                    "Invalid Jimmer configuration",
+                    "quarkus.jimmer.client.openapi.properties.components.securitySchemes.\"token\".scheme"));
 
     @Test
     void validatesConfiguredSecurityWithoutLoadingTheGenerationLibrary() {

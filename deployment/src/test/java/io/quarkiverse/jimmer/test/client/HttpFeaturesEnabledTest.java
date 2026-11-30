@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URL;
+import java.net.http.HttpRequest;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -38,9 +39,13 @@ class HttpFeaturesEnabledTest {
 
     @Test
     void servesOnlyConfiguredDocumentsWithQuarkusRelativePathResolution() throws Exception {
-        var spec = HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/app/internal/docs/spec.yml"));
+        var specUri = baseUrl.toURI().resolve("/app/internal/docs/spec.yml");
+        var spec = HttpFeatureTestSupport.send(HttpRequest.newBuilder(specUri).header("Accept", "application/yml").GET());
         assertEquals(200, spec.statusCode());
+        assertEquals("application/yml", spec.headers().firstValue("content-type").orElseThrow());
         assertTrue(spec.body().contains("/http-feature/status"));
+        var post = HttpFeatureTestSupport.send(HttpRequest.newBuilder(specUri).POST(HttpRequest.BodyPublishers.noBody()));
+        assertTrue(post.statusCode() == 404 || post.statusCode() == 405, "Unexpected POST response: " + post.statusCode());
         assertEquals(200,
                 HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/app/internal/docs/typescript.zip")).statusCode());
         assertEquals(404, HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/openapi.yml")).statusCode());
