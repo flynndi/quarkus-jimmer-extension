@@ -6,8 +6,6 @@ import java.util.stream.Collectors;
 
 import org.jetbrains.annotations.Nullable;
 
-import io.quarkiverse.jimmer.runtime.util.Assert;
-
 /**
  * Sort parameter retained for the legacy repository API.
  *
@@ -53,7 +51,9 @@ public class Sort implements Streamable<Sort.Order>, Serializable {
      */
     public static Sort by(String... properties) {
 
-        Assert.notNull(properties, "Properties must not be null!");
+        if (properties == null) {
+            throw new IllegalArgumentException("Properties must not be null!");
+        }
 
         return properties.length == 0 //
                 ? Sort.unsorted() //
@@ -68,7 +68,9 @@ public class Sort implements Streamable<Sort.Order>, Serializable {
      */
     public static Sort by(List<Order> orders) {
 
-        Assert.notNull(orders, "Orders must not be null!");
+        if (orders == null) {
+            throw new IllegalArgumentException("Orders must not be null!");
+        }
 
         return orders.isEmpty() ? Sort.unsorted() : new Sort(orders);
     }
@@ -81,7 +83,9 @@ public class Sort implements Streamable<Sort.Order>, Serializable {
      */
     public static Sort by(Order... orders) {
 
-        Assert.notNull(orders, "Orders must not be null!");
+        if (orders == null) {
+            throw new IllegalArgumentException("Orders must not be null!");
+        }
 
         return new Sort(Arrays.asList(orders));
     }
@@ -95,9 +99,15 @@ public class Sort implements Streamable<Sort.Order>, Serializable {
      */
     public static Sort by(Direction direction, String... properties) {
 
-        Assert.notNull(direction, "Direction must not be null!");
-        Assert.notNull(properties, "Properties must not be null!");
-        Assert.isTrue(properties.length > 0, "At least one property must be given!");
+        if (direction == null) {
+            throw new IllegalArgumentException("Direction must not be null!");
+        }
+        if (properties == null) {
+            throw new IllegalArgumentException("Properties must not be null!");
+        }
+        if (properties.length == 0) {
+            throw new IllegalArgumentException("At least one property must be given!");
+        }
 
         return Sort.by(Arrays.stream(properties)//
                 .map(it -> new Order(direction, it))//
@@ -153,7 +163,9 @@ public class Sort implements Streamable<Sort.Order>, Serializable {
      */
     public Sort and(Sort sort) {
 
-        Assert.notNull(sort, "Sort must not be null!");
+        if (sort == null) {
+            throw new IllegalArgumentException("Sort must not be null!");
+        }
 
         ArrayList<Order> these = new ArrayList<>(this.toList());
 
