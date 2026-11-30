@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.locks.ReentrantLock;
@@ -101,13 +102,13 @@ public class QuarkusExchange implements MicroServiceExchange {
             if (client != null) {
                 return client;
             }
-            RestClientsConfig.RestClientConfig config = restClientsConfig.clients().get(microServiceName);
-            if (config == null || config.url().isEmpty()) {
-                throw new IllegalArgumentException(
-                        "Can not find restClientConfig.url by microServiceName: " + microServiceName);
-            }
+            String address = Optional.ofNullable(restClientsConfig.clients().get(microServiceName))
+                    .flatMap(config -> config.uriReload().or(config::urlReload))
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "Set quarkus.rest-client.\"%1$s\".uri or quarkus.rest-client.\"%1$s\".url for the Jimmer microservice"
+                                    .formatted(microServiceName)));
             client = QuarkusRestClientBuilder.newBuilder()
-                    .baseUri(URI.create(config.url().get())).build(ExchangeRestClient.class);
+                    .baseUri(URI.create(address)).build(ExchangeRestClient.class);
             clients.put(microServiceName, client);
             return client;
         } finally {

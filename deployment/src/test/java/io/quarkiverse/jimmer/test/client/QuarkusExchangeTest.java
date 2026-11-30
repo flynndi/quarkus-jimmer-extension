@@ -89,7 +89,9 @@ class QuarkusExchangeTest {
             .overrideConfigKey("quarkus.jimmer.language", "kotlin")
             .overrideConfigKey("quarkus.jimmer.micro-service-name", "http-test")
             .overrideConfigKey("quarkus.rest-client.local.url", BASE_URL)
-            .overrideConfigKey("quarkus.rest-client.alternate.url", BASE_URL);
+            .overrideConfigKey("quarkus.rest-client.alternate.uri", BASE_URL)
+            .overrideConfigKey("quarkus.rest-client.both.uri", BASE_URL)
+            .overrideConfigKey("quarkus.rest-client.both.url", BASE_URL + "/missing");
 
     private static final class TupleCreatorChecked extends EmptyBuildItem {
     }
@@ -145,6 +147,12 @@ class QuarkusExchangeTest {
         assertEquals(1, associated.size());
         assertEquals(10L, associated.get(0).get_1());
         assertEquals(1L, ((HttpBook) associated.get(0).get_2()).id());
+    }
+
+    @Test
+    void prefersUriWhenTheServiceAlsoConfiguresAUrl() throws Exception {
+        List<ImmutableSpi> books = exchange.findByIds("both", List.of(1L), HttpBookFetcher.$.allScalarFields());
+        assertEquals("Alpha", ((HttpBook) books.getFirst()).name());
     }
 
     @Test
@@ -212,10 +220,12 @@ class QuarkusExchangeTest {
     }
 
     @Test
-    void missingServiceConfigurationReportsTheServiceName() {
+    void missingServiceConfigurationReportsTheServiceAndAddressProperties() {
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class,
                 () -> exchange.findByIds("unconfigured", List.of(1L), HttpBookFetcher.$.allScalarFields()));
         assertTrue(error.getMessage().contains("unconfigured"));
+        assertTrue(error.getMessage().contains("uri"));
+        assertTrue(error.getMessage().contains("url"));
     }
 
     @SuppressWarnings("unchecked")
