@@ -10,8 +10,8 @@ import java.net.URL;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import io.quarkiverse.jimmer.runtime.client.CodeBasedExceptionAdvice;
-import io.quarkiverse.jimmer.runtime.client.CodeBasedRuntimeExceptionAdvice;
+import io.quarkiverse.jimmer.runtime.client.CodeBasedExceptionMapper;
+import io.quarkiverse.jimmer.runtime.client.CodeBasedRuntimeExceptionMapper;
 import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterIdsHandler;
 import io.quarkiverse.jimmer.runtime.cloud.QuarkusExchange;
 import io.quarkiverse.jimmer.runtime.util.Constant;
@@ -53,8 +53,9 @@ class HttpFeaturesDisabledTest {
 
     @Test
     void disabledMappersAreNotDiscoveredAsProviders() throws Exception {
-        assertFalse(Arc.container().instance(CodeBasedExceptionAdvice.class).isAvailable());
-        assertFalse(Arc.container().instance(CodeBasedRuntimeExceptionAdvice.class).isAvailable());
+        assertFalse(Arc.container().instance(CodeBasedExceptionMapper.class).isAvailable());
+        assertFalse(Arc.container().instance(CodeBasedRuntimeExceptionMapper.class).isAvailable());
         assertEquals(500, HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/http-feature/failure")).statusCode());
+        assertEquals(500, HttpFeatureTestSupport.get(baseUrl.toURI().resolve("/http-feature/checked-failure")).statusCode());
     }
 }

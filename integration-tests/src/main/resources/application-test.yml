@@ -37,3 +37,4 @@ quarkus:
     error-translator:
       enabled: true
       http-status: 500
+      debug-info-supported: false

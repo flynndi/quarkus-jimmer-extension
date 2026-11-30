@@ -4,6 +4,8 @@ import java.util.Set;
 
 import jakarta.ws.rs.Priorities;
 
+import org.jboss.logging.Logger;
+
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
 import io.quarkus.deployment.Capabilities;
@@ -14,6 +16,8 @@ import io.quarkus.resteasy.reactive.spi.ExceptionMapperBuildItem;
 import io.quarkus.runtime.configuration.ConfigurationException;
 
 final class JimmerRestProcessor {
+
+    private static final Logger LOG = Logger.getLogger(JimmerRestProcessor.class);
 
     @BuildStep
     void validateCapability(JimmerBuildTimeConfig config, Capabilities capabilities,
@@ -33,11 +37,15 @@ final class JimmerRestProcessor {
         if (!enabled(config) || !supportsJsonErrors(capabilities)) {
             return;
         }
+        if (config.errorTranslator().orElseThrow().debugInfoSupported()) {
+            LOG.warn("quarkus.jimmer.error-translator.debug-info-supported is enabled. "
+                    + "HTTP error responses expose exception messages and stack traces.");
+        }
         mappers.produce(new ExceptionMapperBuildItem(
-                "io.quarkiverse.jimmer.runtime.client.CodeBasedExceptionAdvice",
+                "io.quarkiverse.jimmer.runtime.client.CodeBasedExceptionMapper",
                 "org.babyfish.jimmer.error.CodeBasedException", Priorities.USER + 1, true));
         mappers.produce(new ExceptionMapperBuildItem(
-                "io.quarkiverse.jimmer.runtime.client.CodeBasedRuntimeExceptionAdvice",
+                "io.quarkiverse.jimmer.runtime.client.CodeBasedRuntimeExceptionMapper",
                 "org.babyfish.jimmer.error.CodeBasedRuntimeException", Priorities.USER + 1, true));
     }
 
