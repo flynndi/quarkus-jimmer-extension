@@ -1,13 +1,11 @@
 package io.quarkiverse.jimmer.deployment.repo;
 
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
-import org.jboss.jandex.JandexReflection;
 import org.jboss.jandex.Type;
 
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
@@ -32,43 +30,38 @@ final class JimmerRepoProcessor {
     @BuildStep(onlyIf = JavaEnabled.class)
     void analyzeJavaRepository(CombinedIndexBuildItem combinedIndex,
             BuildProducer<UnremovableBeanBuildItem> unremovableBeanProducer,
-            BuildProducer<EntityToClassBuildItem> entityToClassProducer) {
-        Collection<ClassInfo> repositoryBeans = combinedIndex.getIndex()
-                .getAllKnownSubclasses(AbstractJavaRepository.class);
-        for (ClassInfo repositoryBean : repositoryBeans) {
-            unremovableBeanProducer.produce(UnremovableBeanBuildItem.beanTypes(repositoryBean.name()));
-
-            List<Type> typeParameters = JandexUtil.resolveTypeParameters(repositoryBean.name(),
-                    DotName.createSimple(AbstractJavaRepository.class), combinedIndex.getComputingIndex());
-            entityToClassProducer.produce(new EntityToClassBuildItem(repositoryBean.name().toString(),
-                    JandexReflection.loadRawType(typeParameters.get(0))));
-        }
+            BuildProducer<RepositoryEntityBuildItem> repositories) {
+        collectRepositories(DotName.createSimple(AbstractJavaRepository.class), combinedIndex, unremovableBeanProducer,
+                repositories);
     }
 
     @BuildStep(onlyIf = KotlinEnabled.class)
     void analyzeKotlinRepository(CombinedIndexBuildItem combinedIndex,
             BuildProducer<UnremovableBeanBuildItem> unremovableBeanProducer,
-            BuildProducer<EntityToClassBuildItem> entityToClassProducer) {
-        Collection<ClassInfo> repositoryBeans = combinedIndex.getIndex()
-                .getAllKnownSubclasses(AbstractKotlinRepository.class);
-        for (ClassInfo repositoryBean : repositoryBeans) {
-            unremovableBeanProducer.produce(UnremovableBeanBuildItem.beanTypes(repositoryBean.name()));
+            BuildProducer<RepositoryEntityBuildItem> repositories) {
+        collectRepositories(DotName.createSimple(AbstractKotlinRepository.class), combinedIndex, unremovableBeanProducer,
+                repositories);
+    }
 
-            List<Type> typeParameters = JandexUtil.resolveTypeParameters(repositoryBean.name(),
-                    DotName.createSimple(AbstractKotlinRepository.class), combinedIndex.getComputingIndex());
-            entityToClassProducer.produce(new EntityToClassBuildItem(repositoryBean.name().toString(),
-                    JandexReflection.loadRawType(typeParameters.get(0))));
+    private static void collectRepositories(DotName baseRepository, CombinedIndexBuildItem combinedIndex,
+            BuildProducer<UnremovableBeanBuildItem> unremovableBeanProducer,
+            BuildProducer<RepositoryEntityBuildItem> repositories) {
+        for (ClassInfo repositoryBean : combinedIndex.getIndex().getAllKnownSubclasses(baseRepository)) {
+            unremovableBeanProducer.produce(UnremovableBeanBuildItem.beanTypes(repositoryBean.name()));
+            List<Type> typeParameters = JandexUtil.resolveTypeParameters(repositoryBean.name(), baseRepository,
+                    combinedIndex.getComputingIndex());
+            repositories.produce(new RepositoryEntityBuildItem(repositoryBean.name().toString(),
+                    typeParameters.getFirst().name().toString()));
         }
     }
 
     @BuildStep
     @Record(ExecutionTime.STATIC_INIT)
-    void recordRepoOperationsData(RepoRecord repoRecord,
-            List<EntityToClassBuildItem> entityToClassBuildItems) {
-        Map<String, Class<?>> map = new HashMap<>();
-        for (EntityToClassBuildItem entityToClassBuildItem : entityToClassBuildItems) {
-            map.put(entityToClassBuildItem.getEntityClass(), entityToClassBuildItem.getClazz());
+    void registerRepositoryEntities(RepoRecord recorder, List<RepositoryEntityBuildItem> repositories) {
+        Map<String, String> entityClassNames = new HashMap<>();
+        for (RepositoryEntityBuildItem repository : repositories) {
+            entityClassNames.put(repository.repositoryClassName(), repository.entityClassName());
         }
-        repoRecord.setEntityToClassUnit(map);
+        recorder.registerRepositoryEntities(entityClassNames);
     }
 }

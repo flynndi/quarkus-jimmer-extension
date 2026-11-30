@@ -1,5 +1,6 @@
 package io.quarkiverse.jimmer.runtime.repo;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import io.quarkiverse.jimmer.runtime.repo.support.RepoOperationsData;
@@ -12,7 +13,17 @@ import io.quarkus.runtime.annotations.Recorder;
 @Recorder
 public class RepoRecord {
 
-    public void setEntityToClassUnit(Map<String, Class<?>> entityToClassUnit) {
-        RepoOperationsData.setEntityToClassUnit(entityToClassUnit);
+    public void registerRepositoryEntities(Map<String, String> entityClassNames) {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        Map<String, Class<?>> entityTypes = new HashMap<>();
+        for (var entry : entityClassNames.entrySet()) {
+            try {
+                entityTypes.put(entry.getKey(), Class.forName(entry.getValue(), false, classLoader));
+            } catch (ClassNotFoundException | LinkageError e) {
+                throw new IllegalStateException(
+                        "Could not load entity " + entry.getValue() + " for repository " + entry.getKey(), e);
+            }
+        }
+        RepoOperationsData.setEntityTypes(entityTypes);
     }
 }
