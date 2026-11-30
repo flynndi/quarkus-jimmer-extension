@@ -21,10 +21,13 @@ import org.babyfish.jimmer.sql.kt.KSqlClientKt;
 import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 
 import io.quarkiverse.jimmer.runtime.cache.impl.LazyTransactionCacheOperator;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerConfigValidator;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerDataSourceRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
+import io.quarkiverse.jimmer.runtime.event.QuarkusEventDispatcher;
+import io.quarkiverse.jimmer.runtime.lifecycle.SqlClientCleanups;
 import io.quarkus.agroal.runtime.AgroalDataSourceUtil;
 import io.quarkus.arc.ActiveResult;
 import io.quarkus.arc.Arc;
@@ -36,10 +39,12 @@ import io.quarkus.runtime.annotations.Recorder;
 @Recorder
 public class JimmerRecorder {
 
+    private final JimmerBuildTimeConfig buildTimeConfig;
     private final RuntimeValue<JimmerRuntimeConfig> runtimeConfig;
 
     @Inject
-    public JimmerRecorder(RuntimeValue<JimmerRuntimeConfig> runtimeConfig) {
+    public JimmerRecorder(JimmerBuildTimeConfig buildTimeConfig, RuntimeValue<JimmerRuntimeConfig> runtimeConfig) {
+        this.buildTimeConfig = buildTimeConfig;
         this.runtimeConfig = runtimeConfig;
     }
 
@@ -83,10 +88,11 @@ public class JimmerRecorder {
             try {
                 DataSource dataSource = context.getInjectedReference(new TypeLiteral<InjectableInstance<DataSource>>() {
                 }, AgroalDataSourceUtil.qualifier(dataSourceName)).get();
-                QuarkusSqlClientFactory factory = context.getInjectedReference(QuarkusSqlClientFactory.class);
+                QuarkusSqlClientFactory factory = new QuarkusSqlClientFactory(runtimeConfig.getValue(), buildTimeConfig,
+                        context.getInjectedReference(QuarkusEventDispatcher.class));
                 SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), dataSourceName, handles::track);
                 JSqlClientImplementor client = factory.createManagedSqlClient(dataSource, beans, false);
-                QuarkusSqlClientFactory.CLIENT_CLEANUPS.put(client, handles::close);
+                SqlClientCleanups.register(client, handles::close);
                 return client;
             } catch (RuntimeException | Error failure) {
                 try {
@@ -119,11 +125,12 @@ public class JimmerRecorder {
                     DataSource dataSource = context.getInjectedReference(
                             new TypeLiteral<InjectableInstance<DataSource>>() {
                             }, AgroalDataSourceUtil.qualifier(dataSourceName)).get();
-                    QuarkusSqlClientFactory factory = context.getInjectedReference(QuarkusSqlClientFactory.class);
+                    QuarkusSqlClientFactory factory = new QuarkusSqlClientFactory(runtimeConfig.getValue(), buildTimeConfig,
+                            context.getInjectedReference(QuarkusEventDispatcher.class));
                     SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), dataSourceName, handles::track);
                     JSqlClientImplementor javaClient = factory.createManagedSqlClient(dataSource, beans, true);
                     KSqlClient client = KSqlClientKt.toKSqlClient(javaClient);
-                    QuarkusSqlClientFactory.CLIENT_CLEANUPS.put(javaClient, handles::close);
+                    SqlClientCleanups.register(javaClient, handles::close);
                     return client;
                 } catch (RuntimeException | Error failure) {
                     try {
