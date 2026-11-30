@@ -86,7 +86,7 @@ class JimmerOpenApiConfigValidationTest {
 
     @Test
     void disabledJimmerDoesNotApplySecuritySemantics() {
-        var config = config(Map.of("quarkus.jimmer.enable", "false", SCHEMES + "token.type", "apiKey"));
+        var config = config(Map.of("quarkus.jimmer.enabled", "false", SCHEMES + "token.type", "apiKey"));
         assertDoesNotThrow(() -> JimmerConfigValidator.validateBuildTime(config));
     }
 

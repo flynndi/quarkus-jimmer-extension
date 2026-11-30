@@ -12,7 +12,7 @@ public final class JimmerMicroserviceSupport {
     }
 
     static boolean enabled(JimmerBuildTimeConfig config) {
-        return config.enable() && config.microServiceName().filter(name -> !name.isBlank()).isPresent();
+        return config.enabled() && config.microServiceName().filter(name -> !name.isBlank()).isPresent();
     }
 
     public static boolean httpExchangeAvailable(Capabilities capabilities) {

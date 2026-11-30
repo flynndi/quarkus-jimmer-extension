@@ -9,12 +9,13 @@ import io.quarkus.runtime.annotations.ConfigGroup;
 import io.smallrye.config.WithDefault;
 import io.smallrye.config.WithName;
 
-/** OpenAPI configuration mapped by Quarkus and converted only inside the generator integration. */
+/** Build-time settings for Jimmer's OpenAPI document and its HTTP endpoint. */
 @ConfigGroup
 public interface JimmerOpenApiConfig {
 
     /**
-     * Path for the generated OpenAPI specification. No endpoint is exposed unless this is configured.
+     * HTTP path that serves the generated OpenAPI document as YAML. Setting a path registers the endpoint.
+     * Relative paths use the non-application root, or the management root when the management interface is enabled.
      */
     Optional<String> path();
 
@@ -37,7 +38,8 @@ public interface JimmerOpenApiConfig {
         Optional<List<Server>> servers();
 
         /**
-         * Alternative security requirements; schemes in one map must be satisfied together.
+         * Security requirements for the API. Each list entry is an alternative.
+         * Within an entry, all named schemes apply together and each scheme maps to its required scopes.
          */
         Optional<List<Map<String, List<String>>>> securities();
 
@@ -51,12 +53,12 @@ public interface JimmerOpenApiConfig {
     interface Info {
 
         /**
-         * API title. Generation uses Jimmer's default title when this is absent.
+         * Title in the document's {@code info} section. Defaults to {@code <No title>}.
          */
         Optional<String> title();
 
         /**
-         * API description. Generation uses Jimmer's default description when this is absent.
+         * Description in the document's {@code info} section. Defaults to {@code <No Description>}.
          */
         Optional<String> description();
 
@@ -76,7 +78,7 @@ public interface JimmerOpenApiConfig {
         License license();
 
         /**
-         * API version. Generation defaults to 1.0.0 when this is absent.
+         * Version of the documented API. Defaults to {@code 1.0.0}.
          */
         Optional<String> version();
     }
@@ -109,7 +111,7 @@ public interface JimmerOpenApiConfig {
         Optional<String> name();
 
         /**
-         * License identifier passed to the Jimmer generator.
+         * License identifier written to {@code info.license.identifier}, for example {@code Apache-2.0}.
          */
         Optional<String> identifier();
     }
@@ -128,7 +130,7 @@ public interface JimmerOpenApiConfig {
         Optional<String> description();
 
         /**
-         * Named variables used by the server URL.
+         * Variables keyed by their placeholder names in the server URL.
          */
         @ConfigDocMapKey("variable")
         Map<String, Variable> variables();
@@ -158,7 +160,7 @@ public interface JimmerOpenApiConfig {
     interface Components {
 
         /**
-         * Security schemes referenced by document security requirements.
+         * Reusable security schemes keyed by the names used in the document's security requirements.
          */
         @ConfigDocMapKey("scheme")
         @WithName("securitySchemes")
@@ -169,7 +171,8 @@ public interface JimmerOpenApiConfig {
     interface SecurityScheme {
 
         /**
-         * Security scheme type: apiKey, http, oauth2, or openIdConnect.
+         * Type of security scheme. Accepted values are {@code apiKey}, {@code http}, {@code oauth2}
+         * and {@code openIdConnect}.
          */
         Optional<String> type();
 
@@ -179,7 +182,7 @@ public interface JimmerOpenApiConfig {
         Optional<String> description();
 
         /**
-         * Name of the API key parameter; required for an apiKey scheme.
+         * Name of the header, query parameter or cookie that carries the key. Required for an {@code apiKey} scheme.
          */
         Optional<String> name();
 
@@ -190,7 +193,7 @@ public interface JimmerOpenApiConfig {
         In in();
 
         /**
-         * HTTP authentication scheme; required for an http scheme.
+         * HTTP authentication scheme, for example {@code basic} or {@code bearer}. Required for an {@code http} scheme.
          */
         Optional<String> scheme();
 
@@ -205,7 +208,7 @@ public interface JimmerOpenApiConfig {
         Flows flows();
 
         /**
-         * OpenID Connect discovery URL; required for an openIdConnect scheme.
+         * URL of the provider's discovery document. Required for an {@code openIdConnect} scheme.
          */
         Optional<String> openIdConnectUrl();
 
@@ -249,25 +252,25 @@ public interface JimmerOpenApiConfig {
     interface Flow {
 
         /**
-         * Authorization URL; required for implicit and authorization code flows.
+         * Authorization endpoint URL. Required for the implicit and authorization code flows.
          */
         @WithName("authorizationUrl")
         Optional<String> authorizationUrl();
 
         /**
-         * Token URL; required for password, client credentials, and authorization code flows.
+         * Token endpoint URL. Required for the password, client credentials and authorization code flows.
          */
         @WithName("tokenUrl")
         Optional<String> tokenUrl();
 
         /**
-         * URL used to obtain refresh tokens.
+         * Endpoint URL for refreshing an access token.
          */
         @WithName("refreshUrl")
         Optional<String> refreshUrl();
 
         /**
-         * Available OAuth scopes and their descriptions.
+         * OAuth scopes available in this flow, keyed by scope name with a description for each scope.
          */
         @ConfigDocMapKey("flowScopes")
         Map<String, String> scopes();

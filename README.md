@@ -160,7 +160,7 @@ The `QuarkusJSqlClientContainer` / `QuarkusKSqlClientContainer` types, their `Un
 
 Injecting a client proxy alone does not initialize it or validate its active state; calling an inactive client fails on first use. Construction failures are reported as CDI creation errors with the underlying cause preserved.
 
-Constructing a legacy or current repository also leaves its SQL client uninitialized. Database validation runs when the client is first used, so application-managed schema initialization must finish before the first repository operation.
+Constructing a legacy or current repository leaves its managed SQL client uninitialized. On first use, Jimmer builds the client and applies `quarkus.jimmer.database-validation-mode`. The default, `NONE`, skips schema checks. For a mapping mismatch, `WARNING` logs the problem and `ERROR` fails client creation.
 
 A Jimmer client uses its matching Quarkus Agroal datasource. Named datasources do not require a default datasource. `quarkus.jimmer.active=false` (or `quarkus.jimmer.<datasource-name>.active=false`) deactivates that client; an inactive datasource also deactivates its client and transaction cache operator. Use `InjectableInstance` and check the bean's active state when choosing between clients that may be inactive.
 
@@ -188,7 +188,7 @@ Periodic cache retry requires an explicitly added scheduler extension. Add `io.q
 
 REST, HTTP endpoints, and the default microservice HTTP exchange are optional. Add `quarkus-rest-jackson` for REST exception translation. Document endpoints need HTTP support and the JAX-RS/Quarkus REST metadata APIs, normally supplied by `quarkus-rest`; `quarkus-vertx-http` plus `quarkus-rest-client` also supplies these without a REST server. The default outbound microservice exchange uses REST Client, while inbound exporters use HTTP support. These dependencies are not supplied transitively by Jimmer. Jackson remains a core dependency; REST Jackson supplies the HTTP JSON writer for translated errors.
 
-REST exception translation is disabled by default. Set `quarkus.jimmer.error-translator.disabled=false` explicitly to enable it; configuring its status code or debug options alone does not enable the integration.
+REST exception translation is disabled by default. Set `quarkus.jimmer.error-translator.enabled=true` explicitly to enable it; configuring its status code or debug options alone does not enable the integration.
 
 Client generation is optional. Applications that use OpenAPI or TypeScript generation must explicitly add the matching Jimmer version:
 
@@ -261,9 +261,9 @@ Clients using the same datasource name must refer to the same database and compa
 
 For automatically selected CDI cache factories, the extension preserves `FilterStateAware` support even when a producer's declared `CacheFactory` return type hides that interface behind an ArC proxy. Cache creation still goes through the original CDI reference.
 
-The integration application's `CacheFactory` producer passes the blocking `RedisDataSource` and
-`JimmerJsonCodecs.toJsonCodecV3(jsonMapper)` to Jimmer's `org.babyfish.jimmer.sql.cache.redis.quarkus.RedisCacheCreator`.
-Inject Quarkus's `tools.jackson.databind.json.JsonMapper` to share application customizations with the cache.
+The integration application's `CacheFactory` producer constructs `io.quarkiverse.jimmer.runtime.cache.RedisCacheCreator`
+with the blocking `RedisDataSource` and the injected `tools.jackson.databind.json.JsonMapper` to use the application's Jackson settings for cached values.
+To supply a Jimmer `JsonCodec` directly, use `RedisCacheCreator.withJsonCodec(redisDataSource, codec)`.
 The example configures entity, association and resolver caches, a local Caffeine cache, and optional Redisson locking and tracking.
 Redisson's tracker uses its configured topic codec (Kryo5 by default) for cache invalidation messages between nodes.
 See the [complete CDI configuration](integration-tests/src/main/java/io/quarkiverse/jimmer/it/config/CacheConfig.java) and its [Maven dependencies](integration-tests/pom.xml).
@@ -316,24 +316,23 @@ Both single-book endpoints return HTTP 204 when the ID is missing from the datab
 For the requests and expected responses, see the [HTTP example tests](integration-tests/src/test/java/io/quarkiverse/jimmer/it/resource/JimmerHttpTestCase.java).
 
 ### Configuration file example
-quarkus datasource documentation https://quarkus.io/guides/datasource
+
+For JDBC connection settings, see [Quarkus datasource configuration](https://quarkus.io/guides/datasource).
 ```yml
-# Configuration file example
 quarkus:
   # Requires io.quarkus:quarkus-swagger-ui
   swagger-ui:
     path: /jimmer/swagger
     urls:
       jimmer: /openapi.yml
-  jimmer:           # jimmer config see https://github.com/babyfish-ct/jimmer
+  jimmer:
     show-sql: true
     pretty-sql: true
     inline-sql-variables: true
     trigger-type: TRANSACTION_ONLY
-    database-validation:
-      mode: NONE
+    database-validation-mode: NONE
     error-translator:
-      disabled: false
+      enabled: true
       debug-info-supported: true
     client:
       ts:

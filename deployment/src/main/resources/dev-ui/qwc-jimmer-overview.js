@@ -77,7 +77,7 @@ export class QwcJimmerOverview extends LitElement {
                 <p class="muted">Build-time configuration and discovered mappings.</p>
             </header>
             ${data.enabled ? '' : html`<qui-alert level="info" permanent>
-                Jimmer is disabled. Set <code>quarkus.jimmer.enable=true</code> to enable the extension.
+                Jimmer is disabled. Set <code>quarkus.jimmer.enabled=true</code> to enable the extension.
             </qui-alert>`}
             <dl class="summary">
                 ${this._summary('Language', data.language || 'Not configured')}

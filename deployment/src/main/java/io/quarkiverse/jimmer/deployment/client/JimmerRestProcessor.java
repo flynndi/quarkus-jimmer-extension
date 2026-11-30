@@ -22,8 +22,8 @@ final class JimmerRestProcessor {
         if (enabled(config) && !supportsJsonErrors(capabilities)) {
             errors.produce(new ValidationErrorBuildItem(new ConfigurationException(
                     "Jimmer error translation requires the quarkus-rest-jackson extension (Quarkus REST with Jackson JSON); "
-                            + "add it or set quarkus.jimmer.error-translator.disabled=true",
-                    Set.of("quarkus.jimmer.error-translator.disabled"))));
+                            + "add it or set quarkus.jimmer.error-translator.enabled=false",
+                    Set.of("quarkus.jimmer.error-translator.enabled"))));
         }
     }
 
@@ -42,7 +42,7 @@ final class JimmerRestProcessor {
     }
 
     private static boolean enabled(JimmerBuildTimeConfig config) {
-        return config.enable() && config.errorTranslator().isPresent() && !config.errorTranslator().get().disabled();
+        return config.enabled() && config.errorTranslator().filter(JimmerBuildTimeConfig.ErrorTranslator::enabled).isPresent();
     }
 
     private static boolean supportsJsonErrors(Capabilities capabilities) {

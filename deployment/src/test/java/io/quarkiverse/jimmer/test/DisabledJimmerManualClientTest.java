@@ -50,7 +50,7 @@ class DisabledJimmerManualClientTest {
             .overrideConfigKey("quarkus.datasource.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:disabled-jimmer-manual")
             .overrideConfigKey("quarkus.jimmer.default-batch-size", "19")
-            .overrideConfigKey("quarkus.jimmer.enable", "false");
+            .overrideConfigKey("quarkus.jimmer.enabled", "false");
 
     @Inject
     EventObserver observer;
@@ -72,7 +72,7 @@ class DisabledJimmerManualClientTest {
 
     @Test
     void manualClientsStillAccessTheDatabaseAndPublishWildcardEventsWithoutGeneratedBeans() {
-        assertFalse(buildTimeConfig.enable());
+        assertFalse(buildTimeConfig.enabled());
         assertTrue(Arc.container().select(JSqlClient.class).isUnsatisfied());
         assertTrue(Arc.container().select(QuarkusEventDispatcher.class).isUnsatisfied());
 

@@ -139,7 +139,7 @@ final class JimmerCacheProcessor {
     JimmerCacheRetryBuildItem registerCacheFlushing(JimmerBuildTimeConfig config, Capabilities capabilities,
             List<JdbcDataSourceBuildItem> dataSources,
             BuildProducer<AdditionalBeanBuildItem> beans, BuildProducer<ExcludedTypeBuildItem> excluded) {
-        boolean transactionCache = config.enable() && dataSources.stream()
+        boolean transactionCache = config.enabled() && dataSources.stream()
                 .anyMatch(source -> config.dataSources().get(source.getName()).triggerType() != TriggerType.BINLOG_ONLY);
         if (transactionCache) {
             beans.produce(AdditionalBeanBuildItem.unremovableOf(TransactionCacheOperatorFlusher.class));

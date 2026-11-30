@@ -32,33 +32,32 @@ public class CacheConfig {
                 .withRemoteDuration(Duration.ofHours(1))
                 .withLocalCache(100, Duration.ofMinutes(5))
                 .withMultiViewProperties(40, Duration.ofMinutes(2), Duration.ofMinutes(24))
-                .withSoftLock( // Optional, for better consistency
+                // Only the lock holder populates Redis after a cache miss.
+                .withSoftLock(
                         new RedissonCacheLocker(redissonClient),
                         Duration.ofSeconds(30))
-                .withTracking( // Optional, for application cluster
+                // Invalidation messages evict local entries on other application instances.
+                .withTracking(
                         new RedissonCacheTracker(redissonClient));
 
         return new AbstractCacheFactory() {
 
-            // Id -> Object
             @Override
             public Cache<?, ?> createObjectCache(ImmutableType type) {
                 return creator.createForObject(type);
             }
 
-            // Id -> TargetId, for one-to-one/many-to-one
             @Override
             public Cache<?, ?> createAssociatedIdCache(ImmutableProp prop) {
+                // A target filter can give the same source ID a different association in each view.
                 return creator.createForProp(prop, getFilterState().isAffected(prop.getTargetType()));
             }
 
-            // Id -> TargetId list, for one-to-many/many-to-many
             @Override
             public Cache<?, List<?>> createAssociatedIdListCache(ImmutableProp prop) {
                 return creator.createForProp(prop, getFilterState().isAffected(prop.getTargetType()));
             }
 
-            // Id -> computed value, for transient properties with resolver
             @Override
             public Cache<?, ?> createResolverCache(ImmutableProp prop) {
                 return creator.createForProp(prop, true);

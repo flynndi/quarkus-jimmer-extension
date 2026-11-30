@@ -14,9 +14,9 @@ class MissingRestJsonMapperTest {
             .withApplicationRoot(archive -> archive.addClass(OptionalIntegrationTestSupport.class))
             .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
-            .overrideConfigKey("quarkus.jimmer.error-translator.disabled", "false")
+            .overrideConfigKey("quarkus.jimmer.error-translator.enabled", "true")
             .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
-                    "quarkus.jimmer.error-translator.disabled",
+                    "quarkus.jimmer.error-translator.enabled",
                     "quarkus-rest-jackson"));
 
     @Test

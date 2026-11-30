@@ -103,7 +103,7 @@ public class QuarkusSqlClientFactory {
         if (handle.isAvailable()) {
             return handle.get();
         }
-        // When quarkus.jimmer.enable=false, synthetic beans are skipped while manual SqlClients remain usable.
+        // When quarkus.jimmer.enabled=false, synthetic beans are skipped while manual SqlClients remain usable.
         JimmerRuntimeConfig runtimeConfig = container.select(JimmerRuntimeConfig.class).get();
         JimmerBuildTimeConfig buildTimeConfig = container.select(JimmerBuildTimeConfig.class).get();
         return new QuarkusSqlClientFactory(

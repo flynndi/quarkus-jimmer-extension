@@ -25,6 +25,22 @@ import io.smallrye.config.common.MapBackedConfigSource;
 class JimmerConfigValidationTest {
 
     @Test
+    void extensionIsEnabledByDefault() {
+        assertTrue(config(JimmerBuildTimeConfig.class, Map.of()).enabled());
+        assertFalse(config(JimmerBuildTimeConfig.class, Map.of("quarkus.jimmer.enabled", "false")).enabled());
+    }
+
+    @Test
+    void errorTranslatorRequiresExplicitOptIn() {
+        assertFalse(config(JimmerBuildTimeConfig.class, Map.of()).errorTranslator()
+                .map(JimmerBuildTimeConfig.ErrorTranslator::enabled).orElse(false));
+        assertFalse(config(JimmerBuildTimeConfig.class, Map.of("quarkus.jimmer.error-translator.http-status", "400"))
+                .errorTranslator().orElseThrow().enabled());
+        assertTrue(config(JimmerBuildTimeConfig.class, Map.of("quarkus.jimmer.error-translator.enabled", "true"))
+                .errorTranslator().orElseThrow().enabled());
+    }
+
+    @Test
     void aggregatesBuildTimeProblemsWithTheirConfigurationKeys() {
         var config = config(JimmerBuildTimeConfig.class, Map.of(
                 "quarkus.jimmer.language", "scala",
