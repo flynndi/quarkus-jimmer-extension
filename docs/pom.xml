@@ -41,18 +41,6 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>io.quarkus</groupId>
-                <artifactId>quarkus-config-doc-maven-plugin</artifactId>
-                <version>${quarkus.version}</version>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>generate-config-doc</goal>
-                        </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <artifactId>maven-resources-plugin</artifactId>
                 <executions>
                     <execution>
@@ -65,10 +53,8 @@
                             <outputDirectory>${project.basedir}/modules/ROOT/pages/includes/</outputDirectory>
                             <resources>
                                 <resource>
-                                    <directory>${project.build.directory}/quarkus-generated-doc/config</directory>
-                                    <includes>
-                                        <include>quarkus-jimmer.adoc</include>
-                                    </includes>
+                                    <directory>${project.basedir}/../target/asciidoc/generated/config/</directory>
+                                    <include>quarkus-jimmer.adoc</include>
                                     <filtering>false</filtering>
                                 </resource>
                                 <resource>
