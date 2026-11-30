@@ -12,9 +12,6 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
-import io.quarkiverse.jimmer.runtime.util.Assert;
-import io.quarkiverse.jimmer.runtime.util.StreamUtils;
-
 /**
  * Iterable utility retained as part of the legacy {@link Sort} API.
  *
@@ -47,7 +44,9 @@ public interface Streamable<T> extends Iterable<T>, Supplier<Stream<T>> {
      */
     static <T> Streamable<T> of(Iterable<T> iterable) {
 
-        Assert.notNull(iterable, "Iterable must not be null!");
+        if (iterable == null) {
+            throw new IllegalArgumentException("Iterable must not be null!");
+        }
 
         return iterable::iterator;
     }
@@ -77,7 +76,7 @@ public interface Streamable<T> extends Iterable<T>, Supplier<Stream<T>> {
      * @since 2.2
      */
     default List<T> toList() {
-        return stream().collect(StreamUtils.toUnmodifiableList());
+        return stream().toList();
     }
 
     /**
@@ -87,7 +86,7 @@ public interface Streamable<T> extends Iterable<T>, Supplier<Stream<T>> {
      * @since 2.2
      */
     default Set<T> toSet() {
-        return stream().collect(StreamUtils.toUnmodifiableSet());
+        return Collections.unmodifiableSet(stream().collect(Collectors.toSet()));
     }
 
     /*
