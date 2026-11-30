@@ -5,15 +5,14 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 
 import org.babyfish.jimmer.error.CodeBasedRuntimeException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jboss.logging.Logger;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 
 public class CodeBasedRuntimeExceptionAdvice extends CommonExceptionAdvice
         implements ExceptionMapper<CodeBasedRuntimeException> {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CodeBasedRuntimeExceptionAdvice.class);
+    private static final Logger LOG = Logger.getLogger(CodeBasedRuntimeExceptionAdvice.class);
 
     public CodeBasedRuntimeExceptionAdvice(JimmerBuildTimeConfig buildTimeConfig) {
         super(buildTimeConfig);
@@ -21,7 +20,7 @@ public class CodeBasedRuntimeExceptionAdvice extends CommonExceptionAdvice
 
     @Override
     public Response toResponse(CodeBasedRuntimeException ex) {
-        LOGGER.error("Auto handled HTTP Error(" + CodeBasedRuntimeException.class.getName() + ")", ex);
+        LOG.errorf(ex, "Auto handled HTTP Error(%s)", CodeBasedRuntimeException.class.getName());
         return Response
                 .status(buildTimeConfig.errorTranslator().isPresent() ? buildTimeConfig.errorTranslator().get().httpStatus()
                         : 500)

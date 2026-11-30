@@ -18,7 +18,7 @@ public interface DialectDetector {
 
     class Impl implements DialectDetector {
 
-        private static final Logger LOGGER = Logger.getLogger(DialectDetector.class);
+        private static final Logger LOG = Logger.getLogger(DialectDetector.class);
 
         public Impl(DataSource dataSource) {
             // Kept for source compatibility; the connection manager owns the supplied connection.
@@ -30,7 +30,7 @@ public interface DialectDetector {
                 DatabaseMetaData metaData = con.getMetaData();
                 return DialectResolver.fromProductName(metaData.getDatabaseProductName());
             } catch (SQLException e) {
-                LOGGER.warn("Failed to autodetect jimmer dialect", e);
+                LOG.warn("Failed to autodetect jimmer dialect", e);
                 return null;
             }
         }

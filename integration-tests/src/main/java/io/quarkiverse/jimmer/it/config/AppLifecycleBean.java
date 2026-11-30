@@ -8,8 +8,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jboss.logging.Logger;
 
 import io.agroal.api.AgroalDataSource;
 import io.quarkus.agroal.DataSource;
@@ -19,7 +18,7 @@ import io.quarkus.runtime.StartupEvent;
 @ApplicationScoped
 public class AppLifecycleBean {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(AppLifecycleBean.class);
+    private static final Logger LOG = Logger.getLogger(AppLifecycleBean.class);
 
     @Inject
     AgroalDataSource agroalDataSource;
@@ -29,13 +28,13 @@ public class AppLifecycleBean {
     AgroalDataSource agroalDataSourceDB2;
 
     void onStart(@Observes StartupEvent ev) throws Exception {
-        LOGGER.info("The application is starting...");
+        LOG.info("The application is starting...");
         this.initH2DB1();
         this.initH2DB2();
     }
 
     void onStop(@Observes ShutdownEvent ev) {
-        LOGGER.info("The application is stopping...");
+        LOG.info("The application is stopping...");
     }
 
     private void initH2DB1() throws Exception {

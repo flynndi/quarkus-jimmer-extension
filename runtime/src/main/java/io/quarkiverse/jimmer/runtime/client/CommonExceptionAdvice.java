@@ -7,14 +7,13 @@ import java.util.Map;
 
 import org.babyfish.jimmer.error.CodeBasedException;
 import org.babyfish.jimmer.error.CodeBasedRuntimeException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import org.jboss.logging.Logger;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 
 abstract class CommonExceptionAdvice {
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(CommonExceptionAdvice.class);
+    private static final Logger LOG = Logger.getLogger(CommonExceptionAdvice.class);
 
     JimmerBuildTimeConfig buildTimeConfig;
 
@@ -34,7 +33,7 @@ abstract class CommonExceptionAdvice {
                 "|NOT PRODUCTION!                               |\n" +
                 "|                                              |\n" +
                 "------------------------------------------------\n";
-        LOGGER.info(builder);
+        LOG.info(builder);
     }
 
     protected Map<String, Object> resultMap(CodeBasedException ex) {
