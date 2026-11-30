@@ -50,7 +50,7 @@ class RedisBinderCodecRegressionTestCase {
                 .keyPrefixProvider(keys)
                 .redis(redisDataSource);
         if (supplyMapper) {
-            builder.objectMapper(mapper);
+            builder.jsonMapper(mapper);
         }
         RedisValueBinder<Long, Book> binder = builder.build();
         long id = 1L;
@@ -89,7 +89,7 @@ class RedisBinderCodecRegressionTestCase {
                 .keyPrefixProvider(isolatedKeys())
                 .redis(redisDataSource);
         if (supplyMapper) {
-            builder.objectMapper(mapper);
+            builder.jsonMapper(mapper);
         }
         RedisHashBinder<Long, List<Long>> binder = builder.build();
         long id = 1L;
