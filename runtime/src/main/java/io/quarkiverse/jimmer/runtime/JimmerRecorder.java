@@ -1,8 +1,11 @@
 package io.quarkiverse.jimmer.runtime;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -15,6 +18,7 @@ import org.babyfish.jimmer.sql.JSqlClient;
 import org.babyfish.jimmer.sql.cache.TransactionCacheOperator;
 import org.babyfish.jimmer.sql.kt.KSqlClient;
 import org.babyfish.jimmer.sql.kt.KSqlClientKt;
+import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 
 import io.quarkiverse.jimmer.runtime.cache.impl.LazyTransactionCacheOperator;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerConfigValidator;
@@ -23,6 +27,7 @@ import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
 import io.quarkus.agroal.runtime.AgroalDataSourceUtil;
 import io.quarkus.arc.ActiveResult;
+import io.quarkus.arc.Arc;
 import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.SyntheticCreationalContext;
 import io.quarkus.runtime.RuntimeValue;
@@ -73,12 +78,34 @@ public class JimmerRecorder {
     }
 
     public Function<SyntheticCreationalContext<JSqlClient>, JSqlClient> jSqlClientFunction(String dataSourceName) {
-        return context -> SqlClientDestroyer.create(context, dataSourceName, beans -> {
-            DataSource dataSource = context.getInjectedReference(new TypeLiteral<InjectableInstance<DataSource>>() {
-            }, AgroalDataSourceUtil.qualifier(dataSourceName)).get();
-            QuarkusSqlClientFactory factory = context.getInjectedReference(QuarkusSqlClientFactory.class);
-            return factory.createManagedSqlClient(dataSource, beans, false);
-        });
+        return context -> {
+            DependentHandles handles = new DependentHandles();
+            try {
+                DataSource dataSource = context.getInjectedReference(new TypeLiteral<InjectableInstance<DataSource>>() {
+                }, AgroalDataSourceUtil.qualifier(dataSourceName)).get();
+                QuarkusSqlClientFactory factory = context.getInjectedReference(QuarkusSqlClientFactory.class);
+                SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), dataSourceName, handles::track);
+                JSqlClientImplementor client = factory.createManagedSqlClient(dataSource, beans, false);
+                QuarkusSqlClientFactory.CLIENT_CLEANUPS.put(client, handles::close);
+                return client;
+            } catch (RuntimeException | Error failure) {
+                try {
+                    handles.close();
+                } catch (RuntimeException | Error cleanupFailure) {
+                    if (cleanupFailure != failure) {
+                        failure.addSuppressed(cleanupFailure);
+                    }
+                }
+                try {
+                    context.release();
+                } catch (RuntimeException | Error cleanupFailure) {
+                    if (cleanupFailure != failure) {
+                        failure.addSuppressed(cleanupFailure);
+                    }
+                }
+                throw failure;
+            }
+        };
     }
 
     public Function<SyntheticCreationalContext<KSqlClient>, KSqlClient> kSqlClientFunction(String dataSourceName) {
@@ -87,13 +114,34 @@ public class JimmerRecorder {
         return new Function<>() {
             @Override
             public KSqlClient apply(SyntheticCreationalContext<KSqlClient> context) {
-                return SqlClientDestroyer.create(context, dataSourceName, beans -> {
+                DependentHandles handles = new DependentHandles();
+                try {
                     DataSource dataSource = context.getInjectedReference(
                             new TypeLiteral<InjectableInstance<DataSource>>() {
                             }, AgroalDataSourceUtil.qualifier(dataSourceName)).get();
                     QuarkusSqlClientFactory factory = context.getInjectedReference(QuarkusSqlClientFactory.class);
-                    return KSqlClientKt.toKSqlClient(factory.createManagedSqlClient(dataSource, beans, true));
-                });
+                    SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), dataSourceName, handles::track);
+                    JSqlClientImplementor javaClient = factory.createManagedSqlClient(dataSource, beans, true);
+                    KSqlClient client = KSqlClientKt.toKSqlClient(javaClient);
+                    QuarkusSqlClientFactory.CLIENT_CLEANUPS.put(javaClient, handles::close);
+                    return client;
+                } catch (RuntimeException | Error failure) {
+                    try {
+                        handles.close();
+                    } catch (RuntimeException | Error cleanupFailure) {
+                        if (cleanupFailure != failure) {
+                            failure.addSuppressed(cleanupFailure);
+                        }
+                    }
+                    try {
+                        context.release();
+                    } catch (RuntimeException | Error cleanupFailure) {
+                        if (cleanupFailure != failure) {
+                            failure.addSuppressed(cleanupFailure);
+                        }
+                    }
+                    throw failure;
+                }
             }
         };
     }
@@ -115,5 +163,58 @@ public class JimmerRecorder {
                         }, AgroalDataSourceUtil.qualifier(dataSourceName)).get().getJavaClient());
             }
         };
+    }
+
+    private static final class DependentHandles {
+
+        private final ReentrantLock lock = new ReentrantLock();
+        private Deque<Runnable> stack = new ArrayDeque<>();
+
+        private void track(Runnable destroy) {
+            lock.lock();
+            try {
+                if (stack != null) {
+                    stack.push(destroy);
+                    return;
+                }
+            } finally {
+                lock.unlock();
+            }
+            // A lazy provider can finish resolving a bean while the client is being destroyed.
+            destroy.run();
+            throw new IllegalStateException("The SQL client has already been destroyed");
+        }
+
+        private void close() {
+            Deque<Runnable> handles;
+            lock.lock();
+            try {
+                handles = stack;
+                stack = null;
+            } finally {
+                lock.unlock();
+            }
+            if (handles == null) {
+                return;
+            }
+            Throwable failure = null;
+            for (Runnable destroy : handles) {
+                try {
+                    destroy.run();
+                } catch (RuntimeException | Error ex) {
+                    if (failure == null) {
+                        failure = ex;
+                    } else if (failure != ex) {
+                        failure.addSuppressed(ex);
+                    }
+                }
+            }
+            if (failure instanceof RuntimeException ex) {
+                throw ex;
+            }
+            if (failure instanceof Error error) {
+                throw error;
+            }
+        }
     }
 }
