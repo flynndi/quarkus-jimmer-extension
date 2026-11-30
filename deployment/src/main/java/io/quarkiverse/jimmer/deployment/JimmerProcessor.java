@@ -42,7 +42,6 @@ import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.JavaEnabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.KotlinEnabled;
 import io.quarkiverse.jimmer.runtime.JimmerRecorder;
 import io.quarkiverse.jimmer.runtime.QuarkusSqlClientFactory;
-import io.quarkiverse.jimmer.runtime.SqlClientDestroyer;
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.agroal.DataSource;
@@ -336,7 +335,7 @@ final class JimmerProcessor {
                                     : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
                     .checkActive(recorder.checkActiveSupplier(dataSourceName))
                     .createWith(recorder.jSqlClientFunction(dataSourceName))
-                    .destroyer(SqlClientDestroyer.class);
+                    .destroyer(QuarkusSqlClientFactory.JSqlClientDestroyer.class);
 
             if (DataSourceUtil.isDefault(dataSourceName)) {
                 configurator.addQualifier(Default.class);
@@ -382,7 +381,7 @@ final class JimmerProcessor {
                                     : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
                     .checkActive(recorder.checkActiveSupplier(dataSourceName))
                     .createWith(recorder.kSqlClientFunction(dataSourceName))
-                    .destroyer(SqlClientDestroyer.class);
+                    .destroyer(QuarkusSqlClientFactory.KSqlClientDestroyer.class);
 
             if (DataSourceUtil.isDefault(dataSourceName)) {
                 configurator.addQualifier(Default.class);
