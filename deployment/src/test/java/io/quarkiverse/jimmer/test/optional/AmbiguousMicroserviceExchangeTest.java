@@ -1,6 +1,5 @@
 package io.quarkiverse.jimmer.test.optional;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -20,11 +19,9 @@ class AmbiguousMicroserviceExchangeTest {
             .overrideConfigKey("quarkus.datasource.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:ambiguous-exchange")
             .overrideConfigKey("quarkus.jimmer.micro-service-name", "inventory")
-            .assertException(failure -> {
-                String messages = OptionalIntegrationTestSupport.messages(failure);
-                assertTrue(messages.contains("Ambiguous MicroServiceExchange"), messages);
-                assertTrue(messages.contains("<default>"), messages);
-            });
+            .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
+                    "Ambiguous MicroServiceExchange",
+                    "<default>"));
 
     @Test
     void ambiguityIsRejectedBeforeTheLazyClientIsInitialized() {

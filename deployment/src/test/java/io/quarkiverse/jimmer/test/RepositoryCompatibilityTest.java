@@ -8,6 +8,10 @@ import java.util.Set;
 
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import jakarta.transaction.Status;
+import jakarta.transaction.SystemException;
+import jakarta.transaction.TransactionManager;
+import jakarta.transaction.Transactional;
 
 import org.babyfish.jimmer.ImmutableObjects;
 import org.babyfish.jimmer.Page;
@@ -42,7 +46,7 @@ class RepositoryCompatibilityTest {
     static final QuarkusExtensionTest APP = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addPackage(CdiBook.class.getPackage())
-                    .addClasses(CurrentBooks.class, LegacyBooks.class, UnimplementedBooks.class)
+                    .addClasses(CurrentBooks.class, LegacyBooks.class, UnimplementedBooks.class, TransactionalBooks.class)
                     .addAsResource(new StringAsset(CdiBook.class.getName() + "\n"), "META-INF/jimmer/entities"))
             .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
@@ -57,6 +61,12 @@ class RepositoryCompatibilityTest {
 
     @Inject
     JSqlClient sql;
+
+    @Inject
+    TransactionalBooks intercepted;
+
+    @Inject
+    TransactionManager transactions;
 
     @BeforeEach
     void prepareData() {
@@ -149,6 +159,14 @@ class RepositoryCompatibilityTest {
         assertNotEquals(LegacyBooks.class, legacy.getClass());
     }
 
+    @Test
+    void resolvesEntityTypeWhenArcConstructsAnInterceptedRepository() throws SystemException {
+        assertNotEquals(TransactionalBooks.class, intercepted.getClass());
+        assertEquals(CdiBook.class, intercepted.entityClass());
+        assertEquals(Status.STATUS_ACTIVE, intercepted.transactionStatus());
+        assertEquals(Status.STATUS_NO_TRANSACTION, transactions.getStatus());
+    }
+
     private static CdiBook book(long id, String name) {
         return CdiBookDraft.$.produce(draft -> draft.setId(id).setName(name));
     }
@@ -157,6 +175,25 @@ class RepositoryCompatibilityTest {
     public static class CurrentBooks extends AbstractJavaRepository<CdiBook, Long> {
         public CurrentBooks(JSqlClient sql) {
             super(sql);
+        }
+    }
+
+    @Singleton
+    @Transactional
+    public static class TransactionalBooks extends AbstractJavaRepository<CdiBook, Long> {
+        private final TransactionManager transactions;
+
+        public TransactionalBooks(JSqlClient sql, TransactionManager transactions) {
+            super(sql);
+            this.transactions = transactions;
+        }
+
+        public Class<CdiBook> entityClass() {
+            return entityType;
+        }
+
+        public int transactionStatus() throws SystemException {
+            return transactions.getStatus();
         }
     }
 

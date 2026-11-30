@@ -7,14 +7,18 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.net.URI;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Pattern;
 
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
 import io.quarkus.builder.BuildChainBuilder;
+import io.quarkus.builder.Version;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
+import io.quarkus.maven.dependency.Dependency;
+import io.quarkus.test.QuarkusExtensionTest;
 
 final class SwaggerUiTestSupport {
 
@@ -26,7 +30,29 @@ final class SwaggerUiTestSupport {
     private SwaggerUiTestSupport() {
     }
 
-    static void assertNoSmallRyeOpenApi(BuildChainBuilder builder) {
+    static QuarkusExtensionTest application(String jdbcUrl) {
+        return new QuarkusExtensionTest()
+                .withApplicationRoot(archive -> {
+                    HttpFeatureTestSupport.addGroupedMetadata(archive);
+                    archive.addClass(SwaggerUiTestSupport.class);
+                })
+                .setForcedDependencies(List.of(Dependency.of("io.quarkus", "quarkus-swagger-ui", Version.getVersion())))
+                .addBuildChainCustomizer(SwaggerUiTestSupport::assertNoSmallRyeOpenApi)
+                .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
+                .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
+                .overrideConfigKey("quarkus.datasource.db-kind", "h2")
+                .overrideConfigKey("quarkus.datasource.jdbc.url", jdbcUrl)
+                .overrideConfigKey("quarkus.http.root-path", "/app")
+                .overrideConfigKey("quarkus.http.non-application-root-path", "internal")
+                .overrideConfigKey("quarkus.jimmer.client.uri-prefix", "/app")
+                .overrideConfigKey("quarkus.jimmer.client.openapi.path", "/jimmer/openapi.yml")
+                .overrideConfigKey("quarkus.swagger-ui.path", "/native/swagger")
+                .overrideConfigKey("quarkus.swagger-ui.urls.public", "/jimmer/openapi.yml?groups=public")
+                .overrideConfigKey("quarkus.swagger-ui.urls.admin", "/jimmer/openapi.yml?groups=admin")
+                .overrideConfigKey("quarkus.swagger-ui.urls-primary-name", "public");
+    }
+
+    private static void assertNoSmallRyeOpenApi(BuildChainBuilder builder) {
         builder.addBuildStep(context -> assertFalse(context.consume(Capabilities.class).isPresent(Capability.SMALLRYE_OPENAPI),
                 "Standalone Swagger UI must not install the SmallRye OpenAPI scanner"))
                 .consumes(Capabilities.class).produces(ValidationErrorBuildItem.class).build();

@@ -1,6 +1,5 @@
 package io.quarkiverse.jimmer.test.optional;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import org.junit.jupiter.api.Test;
@@ -17,12 +16,10 @@ class InvalidHttpConfigurationTest {
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.client.ts.path", "https://example.org/download")
             .overrideConfigKey("quarkus.jimmer.client.openapi.path", "spec.yml?version=1")
-            .assertException(failure -> {
-                String messages = OptionalIntegrationTestSupport.messages(failure);
-                assertTrue(messages.contains("quarkus.jimmer.client.ts.path"), messages);
-                assertTrue(messages.contains("quarkus.jimmer.client.openapi.path"), messages);
-                assertTrue(messages.contains("Invalid Jimmer configuration"), messages);
-            });
+            .assertException(failure -> OptionalIntegrationTestSupport.assertConfigurationFailure(failure,
+                    "quarkus.jimmer.client.ts.path",
+                    "quarkus.jimmer.client.openapi.path",
+                    "Invalid Jimmer configuration"));
 
     @Test
     void reportsAllConfigurationProblemsBeforeBuildingRoutes() {
