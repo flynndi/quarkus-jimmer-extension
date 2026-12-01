@@ -3,6 +3,7 @@ package io.quarkiverse.jimmer.deployment.cfg;
 import java.util.function.BooleanSupplier;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
 
 /** Build-time conditions shared by Jimmer's feature processors. */
@@ -47,7 +48,7 @@ public final class JimmerBuildConditions {
 
         @Override
         public boolean getAsBoolean() {
-            return config.enabled() && config.language().equalsIgnoreCase("java");
+            return config.enabled() && config.language() == Language.JAVA;
         }
     }
 
@@ -60,7 +61,7 @@ public final class JimmerBuildConditions {
 
         @Override
         public boolean getAsBoolean() {
-            return config.enabled() && config.language().equalsIgnoreCase("kotlin")
+            return config.enabled() && config.language() == Language.KOTLIN
                     && QuarkusClassLoader.isClassPresentAtRuntime("org.babyfish.jimmer.sql.kt.KSqlClient");
         }
     }

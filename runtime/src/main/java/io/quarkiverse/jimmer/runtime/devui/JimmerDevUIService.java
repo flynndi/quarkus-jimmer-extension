@@ -25,6 +25,7 @@ import org.babyfish.jimmer.sql.transaction.TxConnectionManager;
 import org.eclipse.microprofile.config.ConfigProvider;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.Arc;
@@ -52,7 +53,8 @@ public class JimmerDevUIService {
             }
         }
         String interval = runtimeConfig.transactionCacheOperatorFixedDelay();
-        return Map.of("enabled", buildTimeConfig.enabled(), "language", buildTimeConfig.language(), "clients", clients,
+        return Map.of("enabled", buildTimeConfig.enabled(), "language", buildTimeConfig.language().configValue(),
+                "clients", clients,
                 "cacheRetry", Map.of("interval", interval,
                         "intervalEnabled", !"off".equalsIgnoreCase(interval) && !"disabled".equalsIgnoreCase(interval),
                         // Read configuration only: resolving a Scheduler bean could initialize an optional integration.
@@ -126,7 +128,7 @@ public class JimmerDevUIService {
     }
 
     private Class<?> clientType() {
-        return "kotlin".equalsIgnoreCase(buildTimeConfig.language()) ? KSqlClient.class : JSqlClient.class;
+        return buildTimeConfig.language() == Language.KOTLIN ? KSqlClient.class : JSqlClient.class;
     }
 
     private Snapshot snapshot(String name) {

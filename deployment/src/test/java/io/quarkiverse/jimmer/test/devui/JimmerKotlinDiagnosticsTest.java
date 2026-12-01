@@ -41,7 +41,7 @@ class JimmerKotlinDiagnosticsTest {
     void inspectsNamedKotlinClientsWithoutCreatingThemOrInventingADefaultClient() {
         var diagnostics = new JimmerDevUIService(buildConfig, runtimeConfig);
         var summary = diagnostics.getClients();
-        assertEquals("KoTlIn", summary.get("language"));
+        assertEquals("kotlin", summary.get("language"));
         List<Map<String, Object>> clients = (List<Map<String, Object>>) summary.get("clients");
         assertEquals(List.of("books"), clients.stream().map(row -> row.get("name")).toList());
         assertEquals("uninitialized", diagnostics.getClient("books").get("state"));
