@@ -40,6 +40,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 
@@ -125,6 +126,7 @@ class RepositoryQueryTest {
             assertNotNull(input, resource);
             new ClassReader(input).accept(generated, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
         }
+        assertEquals(Opcodes.V21, generated.version);
         assertTrue(generated.methods.stream().anyMatch(method -> method.name.equals("deleteByNameNotLike")));
         for (var method : generated.methods) {
             for (var instruction : method.instructions) {
@@ -149,6 +151,14 @@ class RepositoryQueryTest {
             assertEquals("Alpha", book.name());
             assertFalse(ImmutableObjects.isLoaded(book, "price"));
         }
+    }
+
+    @Test
+    void javaDefaultMethodCallsThePagedOverload() {
+        Page<Book> page = legacy.firstPageByName("Alpha", 1);
+        assertEquals(1, page.getRows().size());
+        assertEquals("Alpha", page.getRows().getFirst().name());
+        assertEquals(2, page.getTotalRowCount());
     }
 
     @Test
@@ -361,6 +371,12 @@ class RepositoryQueryTest {
         Book findByNameAndEditionAndPrice(String name, int edition, BigDecimal price, Fetcher<Book> fetcher);
 
         List<Book> findByNameLike(String name, Fetcher<Book> fetcher);
+
+        Page<Book> findByNameLike(String name, Pagination pagination);
+
+        default Page<Book> firstPageByName(String name, int size) {
+            return findByNameLike(name, Pagination.of(0, size));
+        }
 
         List<Book> findByStoreId(Long storeId, Fetcher<Book> fetcher);
 

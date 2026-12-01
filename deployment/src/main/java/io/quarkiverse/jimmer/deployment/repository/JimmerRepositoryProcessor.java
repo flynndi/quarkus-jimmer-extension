@@ -17,15 +17,17 @@ import io.quarkiverse.jimmer.runtime.repository.JRepository;
 import io.quarkiverse.jimmer.runtime.repository.support.JRepositoryImpl;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
-import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
+import io.quarkus.arc.deployment.GeneratedBeanGizmo2Adaptor;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.BuildSteps;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
+import io.quarkus.deployment.builditem.nativeimage.ConstantBootstrapBuildItem;
 import io.quarkus.deployment.util.JandexUtil;
-import io.quarkus.gizmo.ClassOutput;
+import io.quarkus.gizmo2.ClassVersion;
+import io.quarkus.gizmo2.Gizmo;
 
 @BuildSteps(onlyIf = Enabled.class)
 final class JimmerRepositoryProcessor {
@@ -72,15 +74,16 @@ final class JimmerRepositoryProcessor {
 
     @BuildStep
     void generateRepositoryImpl(List<RepositoryMetadata> repositoryBuildItems,
-            BuildProducer<GeneratedBeanBuildItem> generatedBeanBuildItem) {
+            BuildProducer<GeneratedBeanBuildItem> generatedBeans,
+            BuildProducer<ConstantBootstrapBuildItem> constantBootstraps) {
         if (repositoryBuildItems.isEmpty()) {
             return;
         }
-        ClassOutput classOutput = new GeneratedBeanGizmoAdaptor(generatedBeanBuildItem);
+        Gizmo gizmo = Gizmo.create(new GeneratedBeanGizmo2Adaptor(generatedBeans, constantBootstraps))
+                .withParameters(false)
+                .withVersion(ClassVersion.V21);
         for (RepositoryMetadata metadata : repositoryBuildItems) {
-            JimmerRepositoryFactory jimmerRepositoryFactory = new JimmerRepositoryFactory(metadata);
-            classOutput.write(jimmerRepositoryFactory.getTargetRepositoryClassName(),
-                    jimmerRepositoryFactory.getTargetRepositoryBytes());
+            JimmerRepositoryFactory.generate(gizmo, metadata);
         }
     }
 }

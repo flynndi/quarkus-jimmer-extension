@@ -1,180 +1,130 @@
 package io.quarkiverse.jimmer.deployment.repository.bytecode;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Parameter;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.babyfish.jimmer.Specification;
 import org.babyfish.jimmer.meta.ImmutableType;
-import org.objectweb.asm.MethodVisitor;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
+import org.babyfish.jimmer.sql.fetcher.Fetcher;
+import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 
-import io.quarkiverse.jimmer.runtime.repository.parser.*;
+import io.quarkiverse.jimmer.runtime.repository.common.Sort;
+import io.quarkiverse.jimmer.runtime.repository.parser.AndPredicate;
+import io.quarkiverse.jimmer.runtime.repository.parser.OrPredicate;
+import io.quarkiverse.jimmer.runtime.repository.parser.Predicate;
+import io.quarkiverse.jimmer.runtime.repository.parser.PropPredicate;
+import io.quarkiverse.jimmer.runtime.repository.parser.QueryMethod;
+import io.quarkiverse.jimmer.runtime.repository.parser.QueryPlan;
+import io.quarkiverse.jimmer.runtime.repository.support.Pagination;
+import io.quarkiverse.jimmer.runtime.repository.support.QueryExecutors;
+import io.quarkus.gizmo2.Const;
+import io.quarkus.gizmo2.Expr;
+import io.quarkus.gizmo2.ParamVar;
+import io.quarkus.gizmo2.creator.BlockCreator;
+import io.quarkus.gizmo2.creator.ClassCreator;
+import io.quarkus.gizmo2.desc.FieldDesc;
+import io.quarkus.gizmo2.desc.MethodDesc;
+import kotlin.jvm.JvmClassMappingKt;
 import kotlin.reflect.KClass;
 
-abstract class MethodCodeWriter implements Constants {
+abstract class MethodCodeWriter {
+
+    private static final MethodDesc EXECUTE = MethodDesc.of(QueryExecutors.class, "execute", Object.class,
+            JSqlClientImplementor.class, ImmutableType.class, QueryPlan.class, Pagination.class, Sort.class,
+            Specification.class, Fetcher.class, Class.class, Object[].class);
 
     protected final ClassCodeWriter parent;
+    private final Method method;
+    private final String id;
+    private final Method defaultImplMethod;
 
-    protected final Method method;
-
-    protected final String id;
-
-    protected MethodVisitor mv;
-
-    private Method defaultImplMethod;
-
-    private boolean defaultImplMethodCreated;
-
-    protected MethodCodeWriter(ClassCodeWriter parent, Method method, String id) {
+    protected MethodCodeWriter(ClassCodeWriter parent, Method method, String id, Method defaultImplMethod) {
         this.parent = parent;
         this.method = method;
         this.id = id;
+        this.defaultImplMethod = defaultImplMethod;
     }
 
-    public void write() {
-        if (method.isDefault()) {
-            return;
+    final void write(ClassCreator type) {
+        QueryMethod queryMethod;
+        if (defaultImplMethod == null) {
+            queryMethod = QueryMethod.of(parent.ctx, ImmutableType.get(parent.metadata.getDomainType()), method);
+            QueryPlanCodeWriter.write(type, queryPlanFactoryName(), queryMethod.getPlan());
+        } else {
+            queryMethod = null;
         }
-        QueryMethod queryMethod = QueryMethod.of(
-                parent.ctx,
-                ImmutableType.get(parent.metadata.getDomainType()),
-                method);
-        QueryPlanCodeWriter.write(parent.getClassVisitor(), queryPlanFactoryName(), queryMethod.getPlan());
-        List<Integer> slots = new ArrayList<>();
-        int slot = 0;
-        for (Class<?> type : method.getParameterTypes()) {
-            slots.add(++slot);
-            if (type == long.class || type == double.class) {
-                ++slot;
+        type.method(MethodDesc.of(method), generated -> {
+            generated.public_();
+            List<ParamVar> parameters = new ArrayList<>();
+            for (Parameter parameter : method.getParameters()) {
+                parameters.add(generated.parameter(parameter.getName()));
             }
-        }
-        mv = parent.getClassVisitor().visitMethod(
-                Opcodes.ACC_PUBLIC,
-                method.getName(),
-                Type.getMethodDescriptor(method),
-                null,
-                null);
-        mv.visitCode();
-        writeCode(queryMethod, slots);
-        mv.visitMaxs(0, 0);
-        mv.visitEnd();
+            generated.body(body -> {
+                Expr result;
+                if (defaultImplMethod != null) {
+                    List<Expr> arguments = new ArrayList<>();
+                    arguments.add(generated.this_());
+                    arguments.addAll(parameters);
+                    result = body.invokeStatic(MethodDesc.of(defaultImplMethod), arguments);
+                } else {
+                    result = executeQuery(body, generated.this_(), parameters, queryMethod);
+                }
+                if (method.getReturnType() == void.class) {
+                    body.return_();
+                } else {
+                    body.return_(result);
+                }
+            });
+        });
     }
 
-    private void writeCode(QueryMethod queryMethod, List<Integer> slots) {
+    protected abstract Expr sqlClient(BlockCreator body, Expr receiver);
 
-        visitLoadJSqlClient();
-
-        mv.visitFieldInsn(Opcodes.GETSTATIC, parent.getImplInternalName(), DOMAIN_TYPE_FIELD, IMMUTABLE_TYPE_DESCRIPTOR);
-
-        mv.visitFieldInsn(
-                Opcodes.GETSTATIC,
-                parent.getImplInternalName(),
-                queryPlanFieldName(),
-                QUERY_PLAN_DESCRIPTOR);
-
-        if (queryMethod.getPageableParamIndex() != -1) {
-            mv.visitVarInsn(Opcodes.ALOAD, slots.get(queryMethod.getPageableParamIndex()));
-        } else {
-            mv.visitInsn(Opcodes.ACONST_NULL);
-        }
-
-        if (queryMethod.getSortParamIndex() != -1) {
-            mv.visitVarInsn(Opcodes.ALOAD, slots.get(queryMethod.getSortParamIndex()));
-        } else {
-            mv.visitInsn(Opcodes.ACONST_NULL);
-        }
-
-        if (queryMethod.getSpecificationParamIndex() != -1) {
-            mv.visitVarInsn(Opcodes.ALOAD, slots.get(queryMethod.getSpecificationParamIndex()));
-        } else {
-            mv.visitInsn(Opcodes.ACONST_NULL);
-        }
-
-        if (queryMethod.getFetcherParamIndex() != -1) {
-            mv.visitVarInsn(Opcodes.ALOAD, slots.get(queryMethod.getFetcherParamIndex()));
-        } else {
-            mv.visitInsn(Opcodes.ACONST_NULL);
-        }
-
-        if (queryMethod.getViewTypeParamIndex() != -1) {
-            mv.visitVarInsn(Opcodes.ALOAD, slots.get(queryMethod.getViewTypeParamIndex()));
-            if (method.getParameterTypes()[queryMethod.getViewTypeParamIndex()] == KClass.class) {
-                mv.visitMethodInsn(
-                        Opcodes.INVOKESTATIC,
-                        "kotlin/jvm/JvmClassMappingKt",
-                        "getJavaClass",
-                        "(Lkotlin/reflect/KClass;)Ljava/lang/Class;",
-                        false);
-            }
-        } else if (queryMethod.getViewType() != null) {
-            mv.visitLdcInsn(Type.getType(queryMethod.getViewType()));
-        } else {
-            mv.visitInsn(Opcodes.ACONST_NULL);
-        }
-
-        List<PropPredicate> ps = new ArrayList<>();
-        collectPropPredicate(queryMethod.getQuery().getPredicate(), ps);
-        mv.visitLdcInsn(argCount(ps));
-        mv.visitTypeInsn(Opcodes.ANEWARRAY, "java/lang/Object");
-        Class<?>[] parameterTypes = method.getParameterTypes();
-        for (PropPredicate p : ps) {
-            if (p.getLogicParamIndex() != -1) {
-                mv.visitInsn(Opcodes.DUP);
-                mv.visitLdcInsn(p.getLogicParamIndex());
-                visitLoad(parameterTypes[p.getParamIndex()], slots.get(p.getParamIndex()));
-                visitBox(parameterTypes[p.getParamIndex()]);
-                mv.visitInsn(Opcodes.AASTORE);
-            }
-            if (p.getLogicParamIndex2() != -1) {
-                mv.visitInsn(Opcodes.DUP);
-                mv.visitLdcInsn(p.getLogicParamIndex2());
-                visitLoad(parameterTypes[p.getParamIndex2()], slots.get(p.getParamIndex2()));
-                visitBox(parameterTypes[p.getParamIndex2()]);
-                mv.visitInsn(Opcodes.AASTORE);
-            }
-        }
-        mv.visitMethodInsn(
-                Opcodes.INVOKESTATIC,
-                QUERY_EXECUTORS_INTERNAL_NAME,
-                "execute",
-                QUERY_EXECUTORS_METHOD_DESCRIPTOR,
-                false);
-        visitUnbox(method.getReturnType());
-        if (method.getReturnType() == void.class) {
-            mv.visitInsn(Opcodes.POP);
-        }
-        visitReturn(method.getReturnType());
+    private Expr executeQuery(BlockCreator body, Expr receiver, List<ParamVar> parameters, QueryMethod queryMethod) {
+        List<Expr> arguments = new ArrayList<>();
+        collectArguments(queryMethod.getQuery().getPredicate(), parameters, arguments);
+        return body.invokeStatic(EXECUTE, sqlClient(body, receiver), Expr.staticField(parent.domainTypeField),
+                Expr.staticField(FieldDesc.of(parent.implType, queryPlanFieldName(), QueryPlan.class)),
+                optionalParameter(parameters, queryMethod.getPageableParamIndex(), Pagination.class),
+                optionalParameter(parameters, queryMethod.getSortParamIndex(), Sort.class),
+                optionalParameter(parameters, queryMethod.getSpecificationParamIndex(), Specification.class),
+                optionalParameter(parameters, queryMethod.getFetcherParamIndex(), Fetcher.class),
+                viewType(body, parameters, queryMethod), body.newArray(Object.class, arguments));
     }
 
-    private static void collectPropPredicate(Predicate predicate, List<PropPredicate> propPredicates) {
-        if (predicate instanceof PropPredicate) {
-            propPredicates.add((PropPredicate) predicate);
-        } else if (predicate instanceof AndPredicate) {
-            for (Predicate subPredicate : ((AndPredicate) predicate).getPredicates()) {
-                collectPropPredicate(subPredicate, propPredicates);
-            }
-        } else if (predicate instanceof OrPredicate) {
-            for (Predicate subPredicate : ((OrPredicate) predicate).getPredicates()) {
-                collectPropPredicate(subPredicate, propPredicates);
-            }
-        }
+    private static Expr optionalParameter(List<ParamVar> parameters, int index, Class<?> type) {
+        return index == -1 ? Const.ofNull(type) : parameters.get(index);
     }
 
-    private static int argCount(List<PropPredicate> propPredicates) {
-        int count = 0;
-        for (PropPredicate p : propPredicates) {
-            if (p.getLogicParamIndex() != -1) {
-                count++;
-            }
-            if (p.getLogicParamIndex2() != -1) {
-                count++;
-            }
+    private Expr viewType(BlockCreator body, List<ParamVar> parameters, QueryMethod queryMethod) {
+        int index = queryMethod.getViewTypeParamIndex();
+        if (index == -1) {
+            return queryMethod.getViewType() == null ? Const.ofNull(Class.class) : Const.of(queryMethod.getViewType());
         }
-        return count;
+        Expr view = parameters.get(index);
+        if (method.getParameterTypes()[index] == KClass.class) {
+            return body.invokeStatic(MethodDesc.of(JvmClassMappingKt.class, "getJavaClass", Class.class, KClass.class), view);
+        }
+        return view;
     }
 
-    protected abstract void visitLoadJSqlClient();
+    // QueryMethodParser assigns logical indexes in this traversal order, skipping implicit method parameters.
+    private static void collectArguments(Predicate predicate, List<ParamVar> parameters, List<Expr> arguments) {
+        if (predicate instanceof PropPredicate prop) {
+            if (prop.getLogicParamIndex() != -1) {
+                arguments.add(parameters.get(prop.getParamIndex()));
+            }
+            if (prop.getLogicParamIndex2() != -1) {
+                arguments.add(parameters.get(prop.getParamIndex2()));
+            }
+        } else if (predicate instanceof AndPredicate and) {
+            and.getPredicates().forEach(child -> collectArguments(child, parameters, arguments));
+        } else if (predicate instanceof OrPredicate or) {
+            or.getPredicates().forEach(child -> collectArguments(child, parameters, arguments));
+        }
+    }
 
     String queryPlanFieldName() {
         return "QUERY_PLAN_{" + id + '}';
@@ -184,220 +134,7 @@ abstract class MethodCodeWriter implements Constants {
         return "createQueryPlan_{" + id + '}';
     }
 
-    protected final Method getDefaultImplMethod() {
-        if (defaultImplMethodCreated) {
-            return defaultImplMethod;
-        }
-        defaultImplMethod = onGetDefaultImplMethod();
-        defaultImplMethodCreated = true;
+    Method getDefaultImplMethod() {
         return defaultImplMethod;
-    }
-
-    protected Method onGetDefaultImplMethod() {
-        return null;
-    }
-
-    protected void visitReturn(Class<?> type) {
-        if (type == void.class) {
-            mv.visitInsn(Opcodes.RETURN);
-        } else if (type == boolean.class) {
-            mv.visitInsn(Opcodes.IRETURN);
-        } else if (type == char.class) {
-            mv.visitInsn(Opcodes.IRETURN);
-        } else if (type == byte.class) {
-            mv.visitInsn(Opcodes.IRETURN);
-        } else if (type == short.class) {
-            mv.visitInsn(Opcodes.IRETURN);
-        } else if (type == int.class) {
-            mv.visitInsn(Opcodes.IRETURN);
-        } else if (type == long.class) {
-            mv.visitInsn(Opcodes.LRETURN);
-        } else if (type == float.class) {
-            mv.visitInsn(Opcodes.FRETURN);
-        } else if (type == double.class) {
-            mv.visitInsn(Opcodes.DRETURN);
-        } else {
-            mv.visitInsn(Opcodes.ARETURN);
-        }
-    }
-
-    private int visitLoad(Class<?> type, int slot) {
-        if (type == boolean.class) {
-            mv.visitVarInsn(Opcodes.ILOAD, slot);
-            return 1;
-        }
-        if (type == char.class) {
-            mv.visitVarInsn(Opcodes.ILOAD, slot);
-            return 1;
-        }
-        if (type == byte.class) {
-            mv.visitVarInsn(Opcodes.ILOAD, slot);
-            return 1;
-        }
-        if (type == short.class) {
-            mv.visitVarInsn(Opcodes.ILOAD, slot);
-            return 1;
-        }
-        if (type == int.class) {
-            mv.visitVarInsn(Opcodes.ILOAD, slot);
-            return 1;
-        }
-        if (type == long.class) {
-            mv.visitVarInsn(Opcodes.LLOAD, slot);
-            return 2;
-        }
-        if (type == float.class) {
-            mv.visitVarInsn(Opcodes.FLOAD, slot);
-            return 1;
-        }
-        if (type == double.class) {
-            mv.visitVarInsn(Opcodes.DLOAD, slot);
-            return 2;
-        }
-        mv.visitVarInsn(Opcodes.ALOAD, slot);
-        return 1;
-    }
-
-    private void visitBox(Class<?> type) {
-        if (type == boolean.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Boolean",
-                    "valueOf",
-                    "(Z)Ljava/lang/Boolean;",
-                    false);
-        } else if (type == char.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Character",
-                    "valueOf",
-                    "(C)Ljava/lang/Character;",
-                    false);
-        } else if (type == byte.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Byte",
-                    "valueOf",
-                    "(B)Ljava/lang/Byte;",
-                    false);
-        } else if (type == short.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Short",
-                    "valueOf",
-                    "(S)Ljava/lang/Short;",
-                    false);
-        } else if (type == int.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Integer",
-                    "valueOf",
-                    "(I)Ljava/lang/Integer;",
-                    false);
-        } else if (type == long.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Long",
-                    "valueOf",
-                    "(J)Ljava/lang/Long;",
-                    false);
-        } else if (type == float.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Float",
-                    "valueOf",
-                    "(F)Ljava/lang/Float;",
-                    false);
-        } else if (type == double.class) {
-            mv.visitMethodInsn(
-                    Opcodes.INVOKESTATIC,
-                    "java/lang/Double",
-                    "valueOf",
-                    "(D)Ljava/lang/Double;",
-                    false);
-        }
-    }
-
-    private void visitUnbox(Class<?> type) {
-        if (type == boolean.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Boolean");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Boolean",
-                    "booleanValue",
-                    "()Z",
-                    false);
-        } else if (type == char.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Character");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Character",
-                    "charValue",
-                    "()C",
-                    false);
-        } else if (type == byte.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Byte");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Byte",
-                    "byteValue",
-                    "()B",
-                    false);
-        } else if (type == short.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Short");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Short",
-                    "shortValue",
-                    "()S",
-                    false);
-        } else if (type == int.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Integer");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Integer",
-                    "intValue",
-                    "()I",
-                    false);
-        } else if (type == long.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Long");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Long",
-                    "longValue",
-                    "()J",
-                    false);
-        } else if (type == float.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Float");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Float",
-                    "floatValue",
-                    "()F",
-                    false);
-        } else if (type == double.class) {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, "java/lang/Double");
-            mv.visitMethodInsn(
-                    Opcodes.INVOKEVIRTUAL,
-                    "java/lang/Double",
-                    "doubleValue",
-                    "()D",
-                    false);
-        } else {
-            mv.visitTypeInsn(Opcodes.CHECKCAST, Type.getInternalName(type));
-        }
-    }
-
-    protected class VarLoader {
-
-        private int slot;
-
-        public VarLoader(int slot) {
-            this.slot = slot;
-        }
-
-        public void load(Class<?> type) {
-            this.slot += visitLoad(type, slot);
-        }
     }
 }
