@@ -14,7 +14,7 @@ final class JimmerTransactionProcessor {
 
     @BuildStep
     AdditionalBeanBuildItem registerTransactionExecutor() {
-        // Connection managers are constructed by Jimmer's factory and look up this boundary programmatically.
+        // The SQL client factory resolves this bean when it creates a default connection manager.
         return AdditionalBeanBuildItem.unremovableOf(QuarkusTransactionExecutor.class);
     }
 

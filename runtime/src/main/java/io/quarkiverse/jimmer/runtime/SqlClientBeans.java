@@ -75,6 +75,10 @@ public final class SqlClientBeans {
         Annotation qualifier = DataSourceUtil.isDefault(dataSourceName)
                 ? Default.Literal.INSTANCE
                 : dataSourceQualifier;
+        return required(type, qualifier);
+    }
+
+    <T> T required(Class<T> type, Annotation qualifier) {
         return get(InstanceImpl.forGlobalEntrypoint(type, Set.of(qualifier)));
     }
 

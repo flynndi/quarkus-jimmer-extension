@@ -37,6 +37,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import io.quarkiverse.jimmer.runtime.cfg.support.QuarkusConnectionManager;
+import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
 import io.quarkus.arc.ArcUndeclaredThrowableException;
 import io.quarkus.test.QuarkusExtensionTest;
 import io.quarkus.transaction.annotations.Rollback;
@@ -58,12 +59,15 @@ class TransactionPropagationTest {
     @Inject
     TransactionManager transactionManager;
 
+    @Inject
+    QuarkusTransactionExecutor transactionExecutor;
+
     QuarkusConnectionManager connections;
 
     @BeforeEach
     void prepareTable() throws SQLException {
         assertNull(currentTransaction());
-        connections = new QuarkusConnectionManager(dataSource);
+        connections = new QuarkusConnectionManager(dataSource, transactionExecutor);
         try (var connection = dataSource.getConnection(); var statement = connection.createStatement()) {
             statement.execute("create table if not exists TX_PROPAGATION (ID varchar(100) primary key)");
             statement.executeUpdate("delete from TX_PROPAGATION");
@@ -242,7 +246,7 @@ class TransactionPropagationTest {
     void rollbackOnlyStillCountsAsAnExistingTransaction(String propagationName) throws Exception {
         Propagation propagation = Propagation.valueOf(propagationName);
         // Isolate transaction propagation from Agroal rejecting connection acquisition in a doomed transaction.
-        QuarkusConnectionManager noJdbc = new QuarkusConnectionManager(noJdbcDataSource());
+        QuarkusConnectionManager noJdbc = new QuarkusConnectionManager(noJdbcDataSource(), transactionExecutor);
         transactionManager.begin();
         Transaction outer = currentTransaction();
         transactionManager.setRollbackOnly();

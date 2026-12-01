@@ -39,6 +39,7 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import io.quarkiverse.jimmer.runtime.SqlClients;
 import io.quarkiverse.jimmer.runtime.cache.impl.TransactionCacheOperatorFlusher;
 import io.quarkiverse.jimmer.runtime.cfg.support.QuarkusConnectionManager;
+import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
 import io.quarkiverse.jimmer.test.model.CdiBook;
 import io.quarkus.agroal.DataSource.DataSourceLiteral;
 import io.quarkus.arc.Arc;
@@ -95,6 +96,9 @@ class CacheMultiDataSourceCompletionTest {
     @Inject
     TransactionCacheOperatorFlusher flusher;
 
+    @Inject
+    QuarkusTransactionExecutor transactionExecutor;
+
     @BeforeEach
     void prepareTables() throws Exception {
         assertNull(transactionManager.getTransaction());
@@ -135,7 +139,8 @@ class CacheMultiDataSourceCompletionTest {
                 .fire(EntityEvent.evict(ImmutableType.get(CdiBook.class), 1L, null, "application-event"));
         AtomicReference<Transaction> inner = new AtomicReference<>();
 
-        new QuarkusConnectionManager(books).executeTransaction(Propagation.REQUIRES_NEW, connection -> {
+        var connections = new QuarkusConnectionManager(books, transactionExecutor);
+        connections.executeTransaction(Propagation.REQUIRES_NEW, connection -> {
             try {
                 inner.set(transactionManager.getTransaction());
             } catch (Exception e) {
