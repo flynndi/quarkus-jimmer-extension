@@ -1,6 +1,7 @@
 package io.quarkiverse.jimmer.deployment.event;
 
-import java.lang.reflect.Modifier;
+import java.lang.constant.ClassDesc;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 import jakarta.enterprise.event.Event;
@@ -17,16 +18,21 @@ import io.quarkiverse.jimmer.runtime.event.QuarkusEventDispatcher;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.arc.Unremovable;
 import io.quarkus.arc.deployment.GeneratedBeanBuildItem;
-import io.quarkus.arc.deployment.GeneratedBeanGizmoAdaptor;
+import io.quarkus.arc.deployment.GeneratedBeanGizmo2Adaptor;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.BuildSteps;
 import io.quarkus.deployment.builditem.AdditionalApplicationArchiveMarkerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
-import io.quarkus.gizmo.ClassCreator;
-import io.quarkus.gizmo.MethodDescriptor;
-import io.quarkus.gizmo.SignatureBuilder;
-import io.quarkus.gizmo.Type;
+import io.quarkus.deployment.builditem.nativeimage.ConstantBootstrapBuildItem;
+import io.quarkus.gizmo2.ClassVersion;
+import io.quarkus.gizmo2.Const;
+import io.quarkus.gizmo2.GenericType;
+import io.quarkus.gizmo2.Gizmo;
+import io.quarkus.gizmo2.TypeArgument;
+import io.quarkus.gizmo2.desc.ConstructorDesc;
+import io.quarkus.gizmo2.desc.FieldDesc;
+import io.quarkus.gizmo2.desc.MethodDesc;
 
 @BuildSteps(onlyIf = Enabled.class)
 final class JimmerEventProcessor {
@@ -38,40 +44,59 @@ final class JimmerEventProcessor {
     }
 
     @BuildStep
-    void generateEventDispatcher(CombinedIndexBuildItem index, BuildProducer<GeneratedBeanBuildItem> generatedBeans) {
+    void generateEventDispatcher(CombinedIndexBuildItem index, BuildProducer<GeneratedBeanBuildItem> generatedBeans,
+            BuildProducer<ConstantBootstrapBuildItem> constantBootstraps) {
         var entityNames = index.getIndex().getAnnotations(DotName.createSimple(Entity.class)).stream()
                 .map(annotation -> annotation.target().asClass().name().toString()).sorted().toList();
-        try (ClassCreator creator = ClassCreator.builder().classOutput(new GeneratedBeanGizmoAdaptor(generatedBeans))
-                .className(QuarkusEventDispatcher.class.getPackageName() + ".GeneratedQuarkusEventDispatcher")
-                .superClass(QuarkusEventDispatcher.class).build()) {
-            creator.addAnnotation(Singleton.class);
-            creator.addAnnotation(Unremovable.class);
-            // The runtime superclass and generated application bean can use different class loaders in dev mode.
-            // Constructor injection avoids package-private access to inherited injection points across those loaders.
-            var constructor = creator.getMethodCreator("<init>", void.class, Event.class);
-            constructor.addAnnotation(Inject.class);
-            constructor.getParameterAnnotations(0).addAnnotation(Any.class);
-            constructor.setSignature(SignatureBuilder.forMethod().setReturnType(Type.voidType())
-                    .addParameterType(Type.parameterizedType(Type.classType(Event.class), Type.classType(Object.class)))
-                    .build());
-            constructor.invokeSpecialMethod(MethodDescriptor.ofConstructor(QuarkusEventDispatcher.class, Event.class),
-                    constructor.getThis(), constructor.getMethodParam(0));
-            constructor.returnVoid();
-            var register = creator.getMethodCreator("registerEntityEvents", void.class, Map.class)
-                    .setModifiers(Modifier.PROTECTED);
-            int fieldIndex = 0;
+        var gizmo = Gizmo.create(new GeneratedBeanGizmo2Adaptor(generatedBeans, constantBootstraps))
+                .withVersion(ClassVersion.V21);
+        gizmo.class_(QuarkusEventDispatcher.class.getPackageName() + ".GeneratedQuarkusEventDispatcher", dispatcher -> {
+            dispatcher.public_();
+            dispatcher.extends_(QuarkusEventDispatcher.class);
+            dispatcher.addAnnotation(Singleton.class);
+            dispatcher.addAnnotation(Unremovable.class);
+            // Constructor injection also works when the runtime superclass uses a different dev-mode class loader.
+            dispatcher.constructor(constructor -> {
+                constructor.public_();
+                constructor.addAnnotation(Inject.class);
+                var events = constructor.parameter("events", parameter -> {
+                    parameter.setType(GenericType.ofClass(Event.class, TypeArgument.of(Object.class)));
+                    parameter.addAnnotation(Any.class);
+                });
+                constructor.body(body -> {
+                    body.invokeSpecial(ConstructorDesc.of(QuarkusEventDispatcher.class, Event.class), constructor.this_(),
+                            events);
+                    body.return_();
+                });
+            });
+
+            Map<String, FieldDesc> eventFields = new LinkedHashMap<>();
             for (String entityName : entityNames) {
-                var field = creator.getFieldCreator("entityEvents" + fieldIndex++, Event.class).setModifiers(0);
-                field.addAnnotation(Inject.class);
-                field.addAnnotation(Any.class);
-                // ArC resolves Event<EntityEvent<Book>> from this signature.
-                field.setSignature(SignatureBuilder.forField().setType(Type.parameterizedType(Type.classType(Event.class),
-                        Type.parameterizedType(Type.classType(EntityEvent.class), Type.classType(entityName)))).build());
-                register.invokeInterfaceMethod(MethodDescriptor.ofMethod(Map.class, "put", Object.class,
-                        Object.class, Object.class), register.getMethodParam(0), register.loadClassFromTCCL(entityName),
-                        register.readInstanceField(field.getFieldDescriptor(), register.getThis()));
+                var entityEvent = GenericType.ofClass(EntityEvent.class, TypeArgument.of(ClassDesc.of(entityName)));
+                var field = dispatcher.field("entityEvents" + eventFields.size(), publisher -> {
+                    publisher.packagePrivate();
+                    // ArC resolves Event<EntityEvent<Book>> from this signature.
+                    publisher.setType(GenericType.ofClass(Event.class, TypeArgument.ofExact(entityEvent)));
+                    publisher.addAnnotation(Inject.class);
+                    publisher.addAnnotation(Any.class);
+                });
+                eventFields.put(entityName, field);
             }
-            register.returnVoid();
-        }
+            dispatcher.method("registerEntityEvents", method -> {
+                method.protected_();
+                var publishers = method.parameter("publishers", Map.class);
+                method.body(body -> {
+                    if (!eventFields.isEmpty()) {
+                        var loader = body.localVar("loader", body.invokeVirtual(
+                                MethodDesc.of(Thread.class, "getContextClassLoader", ClassLoader.class), body.currentThread()));
+                        eventFields.forEach((name, field) -> {
+                            var entityClass = body.classForName(Const.of(name), Const.of(false), loader);
+                            body.withMap(publishers).put(entityClass, method.this_().field(field));
+                        });
+                    }
+                    body.return_();
+                });
+            });
+        });
     }
 }

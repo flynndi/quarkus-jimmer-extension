@@ -1,19 +1,8 @@
 package io.quarkiverse.jimmer.deployment.repository.bytecode;
 
-import static org.objectweb.asm.Type.getType;
-
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.Consumer;
 
 import org.babyfish.jimmer.meta.ImmutableType;
-import org.babyfish.jimmer.sql.ast.LikeMode;
-import org.babyfish.jimmer.sql.ast.query.OrderMode;
-import org.objectweb.asm.ClassWriter;
-import org.objectweb.asm.Opcodes;
-import org.objectweb.asm.Type;
-import org.objectweb.asm.commons.GeneratorAdapter;
-import org.objectweb.asm.commons.Method;
 
 import io.quarkiverse.jimmer.runtime.repository.parser.AndPredicate;
 import io.quarkiverse.jimmer.runtime.repository.parser.OrPredicate;
@@ -22,128 +11,74 @@ import io.quarkiverse.jimmer.runtime.repository.parser.Predicate;
 import io.quarkiverse.jimmer.runtime.repository.parser.PropPredicate;
 import io.quarkiverse.jimmer.runtime.repository.parser.Query;
 import io.quarkiverse.jimmer.runtime.repository.parser.QueryPlan;
+import io.quarkus.gizmo2.Const;
+import io.quarkus.gizmo2.Expr;
+import io.quarkus.gizmo2.ParamVar;
+import io.quarkus.gizmo2.creator.BlockCreator;
+import io.quarkus.gizmo2.creator.ClassCreator;
+import io.quarkus.gizmo2.desc.ConstructorDesc;
+import io.quarkus.gizmo2.desc.MethodDesc;
 
 final class QueryPlanCodeWriter {
 
-    private final GeneratorAdapter code;
+    private final BlockCreator body;
+    private final ParamVar domainType;
 
-    private QueryPlanCodeWriter(ClassWriter cw, String methodName) {
-        code = new GeneratorAdapter(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
-                method(methodName, QueryPlan.class, ImmutableType.class), null, null, cw);
+    private QueryPlanCodeWriter(BlockCreator body, ParamVar domainType) {
+        this.body = body;
+        this.domainType = domainType;
     }
 
-    static void write(ClassWriter cw, String methodName, QueryPlan plan) {
-        new QueryPlanCodeWriter(cw, methodName).writePlan(plan);
-    }
-
-    private void writePlan(QueryPlan plan) {
-        code.visitCode();
-        allocate(QueryPlan.class);
-        writeQuery(plan.query());
-        writeEnum(plan.returnShape());
-        code.push(plan.methodDescription());
-        writeList(plan.parameters(), parameter -> {
-            allocate(QueryPlan.Parameter.class);
-            code.push(parameter.name());
-            code.push(parameter.dynamic());
-            initialize(QueryPlan.Parameter.class, String.class, boolean.class);
+    static void write(ClassCreator creator, String methodName, QueryPlan plan) {
+        creator.staticMethod(methodName, method -> {
+            method.private_();
+            method.synthetic();
+            method.returning(QueryPlan.class);
+            var domainType = method.parameter("domainType", ImmutableType.class);
+            method.body(body -> body.return_(new QueryPlanCodeWriter(body, domainType).plan(plan)));
         });
-        initialize(QueryPlan.class, Query.class, QueryPlan.ReturnShape.class, String.class, List.class);
-        code.returnValue();
-        code.endMethod();
     }
 
-    private void writeQuery(Query query) {
-        allocate(Query.class);
-        writeEnum(query.getAction());
-        code.push(query.getLimit());
-        code.push(query.isDistinct());
-        writePath(query.getSelectedPath());
-        writePredicate(query.getPredicate());
-        writeList(query.getOrders(), order -> {
-            allocate(Query.Order.class);
-            writePath(order.getPath());
-            writeEnum(order.getOrderMode());
-            initialize(Query.Order.class, Path.class, OrderMode.class);
-        });
-        initialize(Query.class, Query.Action.class, int.class, boolean.class, Path.class, Predicate.class, List.class);
+    private Expr plan(QueryPlan plan) {
+        return body.new_(QueryPlan.class, query(plan.query()), Const.of(plan.returnShape()), Const.of(plan.methodDescription()),
+                body.listOf(plan.parameters(), parameter -> body.new_(QueryPlan.Parameter.class,
+                        Const.of(parameter.name()), Const.of(parameter.dynamic()))));
     }
 
-    private void writePredicate(Predicate predicate) {
+    private Expr query(Query query) {
+        return body.new_(ConstructorDesc.of(Query.class, Query.Action.class, int.class, boolean.class, Path.class,
+                Predicate.class, List.class),
+                Const.of(query.getAction()), Const.of(query.getLimit()), Const.of(query.isDistinct()),
+                path(query.getSelectedPath()), predicate(query.getPredicate()),
+                body.listOf(query.getOrders(), order -> body.new_(Query.Order.class,
+                        path(order.getPath()), Const.of(order.getOrderMode()))));
+    }
+
+    private Expr predicate(Predicate predicate) {
         if (predicate == null) {
-            code.visitInsn(Opcodes.ACONST_NULL);
-        } else if (predicate instanceof AndPredicate and) {
-            writeList(and.getPredicates(), this::writePredicate);
-            code.invokeStatic(getType(AndPredicate.class), method("of", Predicate.class, List.class));
-        } else if (predicate instanceof OrPredicate or) {
-            writeList(or.getPredicates(), this::writePredicate);
-            code.invokeStatic(getType(OrPredicate.class), method("of", Predicate.class, List.class));
-        } else if (predicate instanceof PropPredicate.Resolved prop) {
-            allocate(PropPredicate.Resolved.class);
-            writePath(prop.getPath());
-            writeEnum(prop.getOp());
-            code.push(prop.isInsensitive());
-            writeEnum(prop.getLikeMode());
-            code.push(prop.getParamIndex());
-            code.push(prop.getLogicParamIndex());
-            code.push(prop.getParamIndex2());
-            code.push(prop.getLogicParamIndex2());
-            initialize(PropPredicate.Resolved.class, Path.class, PropPredicate.Op.class, boolean.class, LikeMode.class,
-                    int.class, int.class, int.class, int.class);
-        } else {
-            throw new IllegalArgumentException("Unsupported query predicate: " + predicate);
+            return Const.ofNull(Predicate.class);
         }
+        if (predicate instanceof AndPredicate and) {
+            return body.invokeStatic(MethodDesc.of(AndPredicate.class, "of", Predicate.class, List.class),
+                    body.listOf(and.getPredicates(), this::predicate));
+        }
+        if (predicate instanceof OrPredicate or) {
+            return body.invokeStatic(MethodDesc.of(OrPredicate.class, "of", Predicate.class, List.class),
+                    body.listOf(or.getPredicates(), this::predicate));
+        }
+        if (predicate instanceof PropPredicate.Resolved prop) {
+            return body.new_(PropPredicate.Resolved.class, path(prop.getPath()), Const.of(prop.getOp()),
+                    Const.of(prop.isInsensitive()), Const.of(prop.getLikeMode()), Const.of(prop.getParamIndex()),
+                    Const.of(prop.getLogicParamIndex()), Const.of(prop.getParamIndex2()), Const.of(prop.getLogicParamIndex2()));
+        }
+        throw new IllegalArgumentException("Unsupported query predicate: " + predicate);
     }
 
-    private void writePath(Path path) {
+    private Expr path(Path path) {
         if (path == null) {
-            code.visitInsn(Opcodes.ACONST_NULL);
-            return;
+            return Const.ofNull(Path.class);
         }
-        code.loadArg(0);
-        writeArray(String.class, path.getProps(), prop -> code.push(prop.getName()));
-        code.invokeStatic(getType(Path.class), method("resolved", Path.class, ImmutableType.class, String[].class));
-    }
-
-    private void writeEnum(Enum<?> value) {
-        Type enumType = getType(value.getDeclaringClass());
-        code.getStatic(enumType, value.name(), enumType);
-    }
-
-    private <T> void writeList(List<T> values, Consumer<T> writeValue) {
-        Method factory;
-        if (values.isEmpty()) {
-            factory = method("of", List.class);
-        } else {
-            writeArray(Object.class, values, writeValue);
-            factory = method("of", List.class, Object[].class);
-        }
-        code.visitMethodInsn(Opcodes.INVOKESTATIC, Type.getInternalName(List.class), factory.getName(),
-                factory.getDescriptor(), true);
-    }
-
-    private <T> void writeArray(Class<?> elementType, List<T> values, Consumer<T> writeValue) {
-        Type type = getType(elementType);
-        code.push(values.size());
-        code.newArray(type);
-        for (int i = 0; i < values.size(); i++) {
-            code.dup();
-            code.push(i);
-            writeValue.accept(values.get(i));
-            code.arrayStore(type);
-        }
-    }
-
-    private void allocate(Class<?> type) {
-        code.newInstance(getType(type));
-        code.dup();
-    }
-
-    private void initialize(Class<?> type, Class<?>... parameters) {
-        code.invokeConstructor(getType(type), method("<init>", void.class, parameters));
-    }
-
-    private static Method method(String name, Class<?> returnType, Class<?>... parameters) {
-        return new Method(name, getType(returnType), Arrays.stream(parameters).map(Type::getType).toArray(Type[]::new));
+        return body.invokeStatic(MethodDesc.of(Path.class, "resolved", Path.class, ImmutableType.class, String[].class),
+                domainType, body.newArray(String.class, path.getProps(), prop -> Const.of(prop.getName())));
     }
 }

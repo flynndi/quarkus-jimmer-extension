@@ -56,7 +56,7 @@ class RepositoryKotlinTest {
                                 it.get().endsWith("/Tables.class") || it.get().endsWith("/TableExes.class")
                         }.forEach { delete(it) }
                     }
-                    .addClasses(BookRepository::class.java, LegacyBooks::class.java,
+                    .addClasses(BookRepository::class.java, LegacyBooks::class.java, LegacyBooks.DefaultImpls::class.java,
                         VisibleBooksFilter::class.java, NameSpecification::class.java)
                     .addAsResource(StringAsset(CdiBook::class.java.name + "\n"), "META-INF/jimmer/entities")
             }
@@ -132,6 +132,11 @@ class RepositoryKotlinTest {
     }
 
     @Test
+    fun forwardsLegacyDefaultImplsWithAWideParameter() {
+        assertEquals("Book: Beta", legacy.displayName(2L, "Book: "))
+    }
+
+    @Test
     fun kotlinFiltersApplyToManagedAndManuallyCreatedClients() {
         dataSource.connection.use { connection ->
             connection.createStatement().use { statement ->
@@ -177,9 +182,19 @@ class RepositoryKotlinTest {
             OrderMode.DESC, NullOrderMode.NULLS_LAST))
     }
 
+    // Reproduce the old Kotlin JVM ABI with the current compiler: abstract method plus a static DefaultImpls body.
+    @JvmDefaultWithoutCompatibility
     interface LegacyBooks : KRepository<CdiBook, Long> {
         fun findByNameLikeOrderById(name: String): List<CdiBook>
         fun findByIdGreaterThan(id: Long, specification: Specification<CdiBook>): List<CdiBook>
+
+        fun displayName(id: Long, prefix: String): String
+
+        object DefaultImpls {
+            @JvmStatic
+            fun displayName(repository: LegacyBooks, id: Long, prefix: String): String =
+                prefix + repository.findById(id).orElseThrow().name()
+        }
     }
 
     class NameSpecification(private val name: String) : KSpecification<CdiBook> {
