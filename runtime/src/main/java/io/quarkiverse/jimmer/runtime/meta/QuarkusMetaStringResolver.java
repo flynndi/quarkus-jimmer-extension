@@ -6,7 +6,7 @@ import java.util.function.BiConsumer;
 
 import org.babyfish.jimmer.sql.meta.MetaStringResolver;
 import org.eclipse.microprofile.config.Config;
-import org.eclipse.microprofile.config.spi.ConfigProviderResolver;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -28,8 +28,7 @@ public class QuarkusMetaStringResolver implements MetaStringResolver {
     }
 
     private static String resolvePropertyExpression(String expr) {
-        final ClassLoader cl = QuarkusMetaStringResolver.class.getClassLoader();
-        final Config config = ConfigProviderResolver.instance().getConfig(cl);
+        final Config config = ConfigProvider.getConfig();
         final Expression expression = Expression.compile(expr, Expression.Flag.LENIENT_SYNTAX, Expression.Flag.NO_TRIM);
         return expression.evaluate(new BiConsumer<ResolveContext<RuntimeException>, StringBuilder>() {
             @Override
