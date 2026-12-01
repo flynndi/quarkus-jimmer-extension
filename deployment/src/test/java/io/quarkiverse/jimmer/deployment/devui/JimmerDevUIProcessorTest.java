@@ -80,6 +80,7 @@ class JimmerDevUIProcessorTest {
                 List.of(new JdbcDataSourceBuildItem("books", "postgresql", Optional.empty(), true, false, false)),
                 new Capabilities(Set.of()), false, false, false, new JimmerCacheRetryBuildItem(false, false),
                 new JimmerClientAvailabilityBuildItem(false, false, false), repositories);
+        assertEquals("java", overview.get("language"));
         assertEquals(List.of(Map.of("name", "books", "dbKind", "postgresql")), overview.get("dataSources"));
         assertSame(repositories, overview.get("repositories"));
         List<Map<String, String>> features = (List<Map<String, String>>) overview.get("features");

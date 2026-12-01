@@ -1,17 +1,15 @@
 package io.quarkiverse.jimmer.test;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
-
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
-import io.quarkus.dev.config.ConfigurationProblem;
 import io.quarkus.runtime.util.ExceptionUtil;
 import io.quarkus.test.QuarkusExtensionTest;
+import io.smallrye.config.ConfigValidationException;
 
 class ConfigBuildTimeValidationTest {
 
@@ -21,10 +19,13 @@ class ConfigBuildTimeValidationTest {
             .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
             .overrideConfigKey("quarkus.datasource.jdbc", "false")
             .overrideConfigKey("quarkus.jimmer.language", "scala")
-            .overrideConfigKey("quarkus.jimmer.client.ts.indent", "-2")
             .assertException(failure -> {
-                var problem = assertInstanceOf(ConfigurationProblem.class, ExceptionUtil.getRootCause(failure));
-                assertEquals(Set.of("quarkus.jimmer.language", "quarkus.jimmer.client.ts.indent"), problem.getConfigKeys());
+                var problem = assertInstanceOf(ConfigValidationException.class, ExceptionUtil.getRootCause(failure));
+                String message = problem.getMessage();
+                assertTrue(message.contains("quarkus.jimmer.language"), message);
+                assertTrue(message.contains("scala"), message);
+                assertTrue(message.contains("java"), message);
+                assertTrue(message.contains("kotlin"), message);
             });
 
     @Test

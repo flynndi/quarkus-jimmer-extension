@@ -14,6 +14,7 @@ import org.babyfish.jimmer.sql.runtime.DatabaseValidationMode;
 import org.junit.jupiter.api.Test;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerConfigValidator;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
@@ -31,6 +32,14 @@ class JimmerConfigValidationTest {
     }
 
     @Test
+    void languageDefaultsToJavaAndAcceptsMixedCaseNames() {
+        String key = "quarkus.jimmer.language";
+        assertEquals(Language.JAVA, config(JimmerBuildTimeConfig.class, Map.of()).language());
+        assertEquals(Language.JAVA, config(JimmerBuildTimeConfig.class, Map.of(key, "jAvA")).language());
+        assertEquals(Language.KOTLIN, config(JimmerBuildTimeConfig.class, Map.of(key, "KoTlIn")).language());
+    }
+
+    @Test
     void errorTranslatorRequiresExplicitOptIn() {
         assertFalse(config(JimmerBuildTimeConfig.class, Map.of()).errorTranslator()
                 .map(JimmerBuildTimeConfig.ErrorTranslator::enabled).orElse(false));
@@ -43,13 +52,12 @@ class JimmerConfigValidationTest {
     @Test
     void aggregatesBuildTimeProblemsWithTheirConfigurationKeys() {
         var config = config(JimmerBuildTimeConfig.class, Map.of(
-                "quarkus.jimmer.language", "scala",
                 "quarkus.jimmer.client.ts.indent", "-1",
                 "quarkus.jimmer.error-translator.http-status", "600",
                 "quarkus.jimmer.error-translator.debug-info-max-stack-trace-count", "-1"));
         ConfigurationException failure = assertThrows(ConfigurationException.class,
                 () -> JimmerConfigValidator.validateBuildTime(config));
-        assertEquals(Set.of("quarkus.jimmer.language", "quarkus.jimmer.client.ts.indent",
+        assertEquals(Set.of("quarkus.jimmer.client.ts.indent",
                 "quarkus.jimmer.error-translator.http-status",
                 "quarkus.jimmer.error-translator.debug-info-max-stack-trace-count"), failure.getConfigKeys());
         failure.getConfigKeys().forEach(key -> assertTrue(failure.getMessage().contains(key)));
@@ -61,7 +69,6 @@ class JimmerConfigValidationTest {
         assertFalse(defaults.client().openapi().path().isPresent());
         assertFalse(defaults.client().ts().path().isPresent());
         var config = config(JimmerBuildTimeConfig.class, Map.of(
-                "quarkus.jimmer.language", "KoTlIn",
                 "quarkus.jimmer.client.ts.path", "generated/typescript",
                 "quarkus.jimmer.client.ts.indent", "0",
                 "quarkus.jimmer.client.openapi.path", "generated/spec.yml",

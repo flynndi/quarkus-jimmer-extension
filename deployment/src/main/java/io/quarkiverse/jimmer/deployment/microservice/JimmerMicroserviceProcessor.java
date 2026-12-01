@@ -14,6 +14,7 @@ import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
 import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterAssociatedIdsRecorder;
 import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterIdsRecorder;
 import io.quarkiverse.jimmer.runtime.util.Constant;
@@ -68,7 +69,7 @@ final class JimmerMicroserviceProcessor {
             excluded.produce(new ExcludedTypeBuildItem(EXCHANGE));
         }
         if (exporterEnabled) {
-            boolean kotlin = "kotlin".equalsIgnoreCase(config.language());
+            boolean kotlin = config.language() == Language.KOTLIN;
             beans.produce(AdditionalBeanBuildItem.builder()
                     .addBeanClasses(IDS, ASSOCIATED_IDS, EXPORTER_CLIENT + (kotlin ? "$Kotlin" : "$Java"))
                     .setDefaultScope(DotNames.SINGLETON).setUnremovable().build());
@@ -135,7 +136,7 @@ final class JimmerMicroserviceProcessor {
      * this build-time check never initializes a client.
      */
     private static boolean usesManagedClient(JimmerBuildTimeConfig config, BeanResolver resolver, String dataSourceName) {
-        boolean kotlin = "kotlin".equalsIgnoreCase(config.language());
+        boolean kotlin = config.language() == Language.KOTLIN;
         AnnotationInstance qualifier = DataSourceUtil.isDefault(dataSourceName)
                 ? AnnotationInstance.builder(Default.class).build()
                 : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build();

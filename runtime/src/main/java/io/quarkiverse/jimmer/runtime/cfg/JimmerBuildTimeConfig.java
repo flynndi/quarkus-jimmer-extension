@@ -1,14 +1,19 @@
 package io.quarkiverse.jimmer.runtime.cfg;
 
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
+import org.eclipse.microprofile.config.spi.Converter;
+
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
+import io.quarkus.runtime.annotations.ConfigDocEnum;
 import io.quarkus.runtime.annotations.ConfigDocMapKey;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.quarkus.runtime.annotations.ConfigPhase;
 import io.quarkus.runtime.annotations.ConfigRoot;
 import io.smallrye.config.ConfigMapping;
+import io.smallrye.config.WithConverter;
 import io.smallrye.config.WithDefault;
 import io.smallrye.config.WithDefaults;
 import io.smallrye.config.WithParentName;
@@ -26,11 +31,38 @@ public interface JimmerBuildTimeConfig {
     boolean enabled();
 
     /**
-     * Language of the managed SQL clients and repositories, either {@code java} or {@code kotlin}.
+     * Language of the managed SQL clients and repositories. Values are case-insensitive.
      * Kotlin requires the {@code jimmer-sql-kotlin} dependency.
      */
     @WithDefault("java")
-    String language();
+    @WithConverter(LanguageConverter.class)
+    @ConfigDocEnum(enforceHyphenateValues = true)
+    Language language();
+
+    enum Language {
+        JAVA,
+        KOTLIN;
+
+        public String configValue() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** Accepts mixed-case names such as {@code KoTlIn}, which the default enum converter splits into words. */
+    final class LanguageConverter implements Converter<Language> {
+        @Override
+        public Language convert(String value) {
+            if (value.isEmpty()) {
+                return null;
+            }
+            for (Language language : Language.values()) {
+                if (language.name().equalsIgnoreCase(value)) {
+                    return language;
+                }
+            }
+            throw new IllegalArgumentException("Unknown language '" + value + "', expected java or kotlin");
+        }
+    }
 
     /**
      * The Jimmer microservice identity, independent of the transport used to communicate with other services.

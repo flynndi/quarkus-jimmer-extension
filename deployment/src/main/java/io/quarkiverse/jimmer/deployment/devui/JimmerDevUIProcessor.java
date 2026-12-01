@@ -148,7 +148,7 @@ final class JimmerDevUIProcessor {
                 "detail", "Availability does not create caches. Configure a CacheFactory or application cache binders."));
         features.add(feature("Swagger UI", config.enabled(), swaggerEnabled, http && swaggerInstalled,
                 "Application-provided quarkus-swagger-ui; uses native quarkus.swagger-ui configuration"));
-        return Map.of("enabled", config.enabled(), "language", config.language(),
+        return Map.of("enabled", config.enabled(), "language", config.language().configValue(),
                 "microServiceName", config.microServiceName().orElse(""),
                 "dataSources", dataSources.stream().sorted(Comparator.comparing(JdbcDataSourceBuildItem::getName))
                         .map(source -> Map.of("name", source.getName(), "dbKind", source.getDbKind())).toList(),

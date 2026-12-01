@@ -36,7 +36,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Language of the managed SQL clients and repositories, either `java` or `kotlin`. Kotlin requires the `jimmer-sql-kotlin` dependency.
+Language of the managed SQL clients and repositories. Values are case-insensitive. Kotlin requires the `jimmer-sql-kotlin` dependency.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -46,7 +46,7 @@ ifndef::add-copy-button-to-env-var[]
 Environment variable: `+++QUARKUS_JIMMER_LANGUAGE+++`
 endif::add-copy-button-to-env-var[]
 --
-|string
+a|`java`, `kotlin`
 |`+++java+++`
 
 a|icon:lock[title=Fixed at build time] [[quarkus-jimmer_quarkus-jimmer-micro-service-name]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-micro-service-name[`+++quarkus.jimmer.micro-service-name+++`]##

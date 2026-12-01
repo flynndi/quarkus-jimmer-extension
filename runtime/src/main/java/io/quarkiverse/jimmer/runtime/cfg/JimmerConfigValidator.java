@@ -28,9 +28,6 @@ public final class JimmerConfigValidator {
             return;
         }
         Problems problems = new Problems();
-        if (!"java".equalsIgnoreCase(config.language()) && !"kotlin".equalsIgnoreCase(config.language())) {
-            problems.add("quarkus.jimmer.language", "must be java or kotlin");
-        }
         if (config.client().ts().indent() < 0) {
             problems.add("quarkus.jimmer.client.ts.indent", "must be greater than or equal to 0");
         }
