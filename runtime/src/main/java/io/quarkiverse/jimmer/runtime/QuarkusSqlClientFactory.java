@@ -57,6 +57,7 @@ import io.quarkiverse.jimmer.runtime.dialect.DialectDetector;
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
 import io.quarkiverse.jimmer.runtime.event.QuarkusEventDispatcher;
 import io.quarkiverse.jimmer.runtime.meta.QuarkusMetaStringResolver;
+import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkiverse.jimmer.runtime.util.JimmerJsonCodecs;
 import io.quarkus.agroal.DataSource.DataSourceLiteral;
@@ -262,7 +263,9 @@ final class QuarkusSqlClientFactory {
             DataSource selectedDataSource = explicitDataSource != null
                     ? explicitDataSource
                     : beans.requiredForDataSource(DataSource.class);
-            connectionManager = new QuarkusConnectionManager(selectedDataSource);
+            QuarkusTransactionExecutor transactionExecutor = beans.required(QuarkusTransactionExecutor.class,
+                    Default.Literal.INSTANCE);
+            connectionManager = new QuarkusConnectionManager(selectedDataSource, transactionExecutor);
         }
         builder.setConnectionManager(connectionManager);
 

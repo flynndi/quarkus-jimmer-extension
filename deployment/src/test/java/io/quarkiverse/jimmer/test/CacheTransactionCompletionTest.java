@@ -58,6 +58,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import io.quarkiverse.jimmer.runtime.cache.impl.TransactionCacheOperatorFlusher;
 import io.quarkiverse.jimmer.runtime.cfg.support.QuarkusConnectionManager;
+import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
 import io.quarkiverse.jimmer.test.model.CdiBook;
 import io.quarkiverse.jimmer.test.model.CdiBookDraft;
 import io.quarkiverse.jimmer.test.model.sort.LegacySortBook;
@@ -88,6 +89,9 @@ class CacheTransactionCompletionTest {
 
     @Inject
     TransactionManager transactionManager;
+
+    @Inject
+    QuarkusTransactionExecutor transactionExecutor;
 
     @Inject
     Event<EntityEvent<CdiBook>> events;
@@ -224,7 +228,8 @@ class CacheTransactionCompletionTest {
         Transaction outer = transactionManager.getTransaction();
         // Keep the single connection available until the inner transaction has completed.
         fireEvent();
-        new QuarkusConnectionManager(dataSource).executeTransaction(Propagation.REQUIRES_NEW, connection -> {
+        var connections = new QuarkusConnectionManager(dataSource, transactionExecutor);
+        connections.executeTransaction(Propagation.REQUIRES_NEW, connection -> {
             insertWork(connection, "inner");
             fireEvent();
             fireEvent();

@@ -13,14 +13,16 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
-import io.quarkus.arc.Arc;
 
 public class QuarkusConnectionManager implements DataSourceAwareConnectionManager, TxConnectionManager {
 
     private final DataSource dataSource;
 
-    public QuarkusConnectionManager(DataSource dataSource) {
+    private final QuarkusTransactionExecutor transactionExecutor;
+
+    public QuarkusConnectionManager(DataSource dataSource, QuarkusTransactionExecutor transactionExecutor) {
         this.dataSource = dataSource;
+        this.transactionExecutor = transactionExecutor;
     }
 
     @NotNull
@@ -61,8 +63,7 @@ public class QuarkusConnectionManager implements DataSourceAwareConnectionManage
     @Override
     public <R> R executeTransaction(Propagation propagation, Function<Connection, R> block) {
         // Acquire the JDBC connection inside the intercepted boundary, after Narayana applies propagation.
-        return Arc.container().instance(QuarkusTransactionExecutor.class).get()
-                .execute(propagation, () -> execute(block));
+        return transactionExecutor.execute(propagation, () -> execute(block));
     }
 
     private record PooledConnectionScope(Connection connection) implements ConnectionScope {
