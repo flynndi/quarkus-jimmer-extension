@@ -17,7 +17,7 @@ so ArC cannot automatically make the subclasses proxyable for a normal scope suc
 Applications can implement the interfaces themselves, but declaring an interface does not generate an implementation.
 Injecting a SQL client directly into a CDI service is equally supported and requires no repository abstraction.
 
-Repository metadata, `RepoRecord`, `RepoOperationsData`, parsers, generated implementation classes,
+Repository metadata, `RepoOperationsData`, parsers, generated implementation classes,
 bytecode generators, and other implementation helpers are internal. Their visibility does not make them application SPIs.
 In particular, the old implementation classes are not the base classes for new application repositories.
 

@@ -3,14 +3,16 @@ package io.quarkiverse.jimmer.runtime.client.openapi;
 import org.babyfish.jimmer.client.runtime.Metadata;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.client.JimmerRouteHandler;
 import io.quarkiverse.jimmer.runtime.client.Metadatas;
 import io.quarkiverse.jimmer.runtime.util.Constant;
-import io.vertx.core.Handler;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.HttpHeaders;
+import io.vertx.core.http.HttpMethod;
+import io.vertx.ext.web.Route;
 import io.vertx.ext.web.RoutingContext;
 
-public class OpenApiHandler implements Handler<RoutingContext> {
+public class OpenApiHandler implements JimmerRouteHandler {
 
     private final OpenApiDocumentGenerator generator;
 
@@ -19,6 +21,11 @@ public class OpenApiHandler implements Handler<RoutingContext> {
     public OpenApiHandler(JimmerBuildTimeConfig buildTimeConfig) {
         this.generator = OpenApiDocumentGenerator.from(buildTimeConfig);
         this.uriPrefix = buildTimeConfig.client().uriPrefix().orElse(null);
+    }
+
+    @Override
+    public void accept(Route route) {
+        route.method(HttpMethod.GET);
     }
 
     @Override

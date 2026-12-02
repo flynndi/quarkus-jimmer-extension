@@ -15,27 +15,28 @@ import org.jboss.jandex.DotName;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
-import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterAssociatedIdsRecorder;
-import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterIdsRecorder;
+import io.quarkiverse.jimmer.runtime.client.JimmerRouteHandler;
+import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterAssociatedIdsHandler;
+import io.quarkiverse.jimmer.runtime.cloud.MicroServiceExporterIdsHandler;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.agroal.spi.JdbcDataSourceBuildItem;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
-import io.quarkus.arc.deployment.BeanContainerBuildItem;
 import io.quarkus.arc.deployment.ExcludedTypeBuildItem;
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem;
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
 import io.quarkus.arc.processor.BeanInfo;
 import io.quarkus.arc.processor.BeanResolver;
 import io.quarkus.arc.processor.DotNames;
+import io.quarkus.arc.runtime.BeanContainer;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.AdditionalIndexedClassesBuildItem;
 import io.quarkus.runtime.configuration.ConfigurationException;
 import io.quarkus.vertx.http.deployment.spi.RouteBuildItem;
@@ -80,17 +81,26 @@ final class JimmerMicroserviceProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void registerRoutes(JimmerBuildTimeConfig config, Capabilities capabilities, BeanContainerBuildItem container,
-            MicroServiceExporterIdsRecorder ids, MicroServiceExporterAssociatedIdsRecorder associatedIds,
+    void registerRoutes(JimmerBuildTimeConfig config, Capabilities capabilities, ServiceRegistrar serviceRegistrar,
             BuildProducer<RouteBuildItem> routes) {
         if (!JimmerMicroserviceSupport.exporterEnabled(config, capabilities)) {
             return;
         }
-        routes.produce(RouteBuildItem.newManagementRoute(Constant.BY_IDS).withRouteCustomizer(ids.route())
-                .withRequestHandler(ids.getHandler(container.getValue())).asBlockingRoute().build());
-        routes.produce(RouteBuildItem.newManagementRoute(Constant.BY_ASSOCIATED_IDS).withRouteCustomizer(associatedIds.route())
-                .withRequestHandler(associatedIds.getHandler(container.getValue())).asBlockingRoute().build());
+        registerExporterRoute(serviceRegistrar, routes, Constant.BY_IDS, MicroServiceExporterIdsHandler.class);
+        registerExporterRoute(serviceRegistrar, routes, Constant.BY_ASSOCIATED_IDS,
+                MicroServiceExporterAssociatedIdsHandler.class);
+    }
+
+    private static void registerExporterRoute(ServiceRegistrar serviceRegistrar, BuildProducer<RouteBuildItem> routes,
+            String path,
+            Class<? extends JimmerRouteHandler> handlerType) {
+        String name = handlerType.getName();
+        serviceRegistrar.forService(JimmerRouteHandler.class, name).atPhase(Phase.STATIC_INIT)
+                .require(BeanContainer.class)
+                .onStart((ctx, container) -> container.beanInstance(handlerType));
+        var handler = serviceRegistrar.getRecorderProxy(JimmerRouteHandler.class, name);
+        routes.produce(RouteBuildItem.newManagementRoute(path).withOrder(1).withRouteCustomizer(handler)
+                .withRequestHandler(handler).asBlockingRoute().build());
     }
 
     @BuildStep

@@ -32,7 +32,6 @@ class JimmerRuntimeDiagnosticsTest {
             .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:runtime-diagnostics")
             .overrideConfigKey("quarkus.datasource.password", "never-export-this-password")
             .overrideConfigKey("quarkus.datasource.disabled.db-kind", "h2")
-            .overrideConfigKey("quarkus.datasource.disabled.active", "false")
             .overrideConfigKey("quarkus.jimmer.trigger-type", "TRANSACTION_ONLY")
             .overrideConfigKey("quarkus.scheduler.enabled", "false")
             .overrideConfigKey("quarkus.jimmer.transaction-cache-operator-fixed-delay", "off");
@@ -41,13 +40,12 @@ class JimmerRuntimeDiagnosticsTest {
     JimmerBuildTimeConfig buildConfig;
     @Inject
     JimmerRuntimeConfig runtimeConfig;
-    @Inject
-    JSqlClient client;
 
     @Test
     @SuppressWarnings("unchecked")
     void readsOnlyExistingInstancesAndDistinguishesConfigurationFromActualSettings() throws Exception {
         var diagnostics = new JimmerDevUIService(buildConfig, runtimeConfig);
+        assertEquals(1, ProbeCustomizer.INVOCATIONS.get(), "The active client must already be initialized at startup");
         assertTrue(Arc.container().select(JimmerDevUIService.class).isUnsatisfied(),
                 "Dev UI provider must not become an ordinary test/production bean");
         var clientsSnapshot = diagnostics.getClients();
@@ -55,16 +53,14 @@ class JimmerRuntimeDiagnosticsTest {
         assertEquals(Map.of("interval", "off", "intervalEnabled", false, "schedulerEnabled", false),
                 clientsSnapshot.get("cacheRetry"));
         assertEquals(List.of("<default>", "disabled"), clients.stream().map(row -> row.get("name")).toList());
-        assertEquals("uninitialized", clients.get(0).get("state"));
+        assertEquals("initialized", clients.get(0).get("state"));
         assertEquals("inactive", clients.get(1).get("state"));
-        assertNull(diagnostics.getClient("<default>").get("actual"));
-        assertEquals("inactive", diagnostics.getClient("disabled").get("state"));
+        assertEquals(false, clients.get(1).get("active"), "Agroal deactivates a datasource without a JDBC URL");
+        var inactive = diagnostics.getClient("disabled");
+        assertEquals(true, ((Map<?, ?>) inactive.get("configured")).get("active"));
+        assertEquals(false, inactive.get("active"));
+        assertNull(inactive.get("actual"));
         assertEquals("unavailable", diagnostics.getClient("does-not-exist").get("state"));
-        assertEquals(0, ProbeCustomizer.INVOCATIONS.get());
-
-        // Only a normal application operation creates the client. Diagnostics must observe the resulting instance.
-        client.getCaches();
-        assertEquals(1, ProbeCustomizer.INVOCATIONS.get());
         var snapshot = diagnostics.getClient("<default>");
         assertEquals("initialized", snapshot.get("state"));
         Map<String, Object> configured = (Map<String, Object>) snapshot.get("configured");

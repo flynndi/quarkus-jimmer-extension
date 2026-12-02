@@ -10,28 +10,21 @@ import java.util.UUID;
 import jakarta.enterprise.inject.Default;
 import jakarta.inject.Singleton;
 
-import org.babyfish.jimmer.sql.JSqlClient;
+import org.babyfish.jimmer.sql.cache.CacheOperator;
 import org.babyfish.jimmer.sql.cache.PropCacheInvalidator;
 import org.babyfish.jimmer.sql.cache.TransactionCacheOperator;
 import org.babyfish.jimmer.sql.event.TriggerType;
-import org.babyfish.jimmer.sql.kt.KSqlClient;
-import org.jboss.jandex.AnnotationInstance;
-import org.jboss.jandex.ClassType;
 import org.jboss.jandex.DotName;
-import org.jboss.jandex.ParameterizedType;
 
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Jackson2Present;
-import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.JavaEnabled;
-import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.KotlinEnabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.RedissonKryoPresent;
-import io.quarkiverse.jimmer.runtime.JimmerRecorder;
-import io.quarkiverse.jimmer.runtime.cache.impl.LazyTransactionCacheOperator;
+import io.quarkiverse.jimmer.deployment.cfg.JimmerDataSourceActivation;
+import io.quarkiverse.jimmer.runtime.cache.impl.ManagedTransactionCacheOperator;
 import io.quarkiverse.jimmer.runtime.cache.impl.TransactionCacheOperatorFlusher;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.agroal.spi.JdbcDataSourceBuildItem;
-import io.quarkus.arc.InjectableInstance;
 import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
 import io.quarkus.arc.deployment.ExcludedTypeBuildItem;
 import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
@@ -41,8 +34,6 @@ import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.RemovedResourceBuildItem;
@@ -158,79 +149,31 @@ final class JimmerCacheProcessor {
         return new JimmerCacheRetryBuildItem(schedulerAvailable, retryJobRegistered);
     }
 
-    @BuildStep(onlyIf = JavaEnabled.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void setTransactionJCacheOperatorBean(JimmerRecorder recorder,
-            JimmerBuildTimeConfig buildTimeConfig,
-            List<JdbcDataSourceBuildItem> jdbcDataSourceBuildItems,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeanBuildItemBuildProducer) {
-        for (JdbcDataSourceBuildItem jdbcDataSourceBuildItem : jdbcDataSourceBuildItems) {
-            String dataSourceName = jdbcDataSourceBuildItem.getName();
-            if (!buildTimeConfig.dataSources().get(dataSourceName).triggerType().equals(TriggerType.BINLOG_ONLY)) {
-                SyntheticBeanBuildItem.ExtendedBeanConfigurator transactionCacheOperatorConfigurator = SyntheticBeanBuildItem
-                        .configure(LazyTransactionCacheOperator.class)
-                        .addType(TransactionCacheOperator.class)
-                        .addType(org.babyfish.jimmer.sql.cache.CacheOperator.class)
-                        .defaultBean()
-                        .scope(Singleton.class)
-                        .unremovable()
-                        .setRuntimeInit()
-                        .checkActive(recorder.checkActiveSupplier(dataSourceName))
-                        .addInjectionPoint(
-                                ParameterizedType.create(InjectableInstance.class,
-                                        ClassType.create(JSqlClient.class)),
-                                DataSourceUtil.isDefault(dataSourceName)
-                                        ? AnnotationInstance.builder(Default.class).build()
-                                        : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
-                        .createWith(recorder.transactionJCacheOperatorFunction(dataSourceName));
-
-                if (DataSourceUtil.isDefault(dataSourceName)) {
-                    transactionCacheOperatorConfigurator.addQualifier(Default.class);
-                }
-                transactionCacheOperatorConfigurator.addQualifier().annotation(DataSource.class)
-                        .addValue("value", dataSourceName).done();
-                transactionCacheOperatorConfigurator.priority(Integer.MIN_VALUE);
-
-                syntheticBeanBuildItemBuildProducer.produce(transactionCacheOperatorConfigurator.done());
+    @BuildStep(onlyIf = Enabled.class)
+    void registerTransactionCacheOperators(JimmerBuildTimeConfig config, List<JdbcDataSourceBuildItem> dataSources,
+            BuildProducer<SyntheticBeanBuildItem> beans) {
+        for (var dataSource : dataSources) {
+            String dataSourceName = dataSource.getName();
+            if (config.dataSources().get(dataSourceName).triggerType() == TriggerType.BINLOG_ONLY) {
+                continue;
             }
-        }
-    }
-
-    @BuildStep(onlyIf = KotlinEnabled.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void setTransactionKCacheOperatorBean(JimmerRecorder recorder,
-            JimmerBuildTimeConfig buildTimeConfig,
-            List<JdbcDataSourceBuildItem> jdbcDataSourceBuildItems,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeanBuildItemBuildProducer) {
-        for (JdbcDataSourceBuildItem jdbcDataSourceBuildItem : jdbcDataSourceBuildItems) {
-            String dataSourceName = jdbcDataSourceBuildItem.getName();
-            if (!buildTimeConfig.dataSources().get(dataSourceName).triggerType().equals(TriggerType.BINLOG_ONLY)) {
-                SyntheticBeanBuildItem.ExtendedBeanConfigurator transactionCacheOperatorConfigurator = SyntheticBeanBuildItem
-                        .configure(LazyTransactionCacheOperator.class)
-                        .addType(TransactionCacheOperator.class)
-                        .addType(org.babyfish.jimmer.sql.cache.CacheOperator.class)
-                        .defaultBean()
-                        .scope(Singleton.class)
-                        .unremovable()
-                        .setRuntimeInit()
-                        .checkActive(recorder.checkActiveSupplier(dataSourceName))
-                        .addInjectionPoint(
-                                ParameterizedType.create(InjectableInstance.class,
-                                        ClassType.create(KSqlClient.class)),
-                                DataSourceUtil.isDefault(dataSourceName)
-                                        ? AnnotationInstance.builder(Default.class).build()
-                                        : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
-                        .createWith(recorder.transactionKCacheOperatorFunction(dataSourceName));
-
-                if (DataSourceUtil.isDefault(dataSourceName)) {
-                    transactionCacheOperatorConfigurator.addQualifier(Default.class);
-                }
-                transactionCacheOperatorConfigurator.addQualifier().annotation(DataSource.class)
-                        .addValue("value", dataSourceName).done();
-                transactionCacheOperatorConfigurator.priority(Integer.MIN_VALUE);
-
-                syntheticBeanBuildItemBuildProducer.produce(transactionCacheOperatorConfigurator.done());
+            var bean = SyntheticBeanBuildItem.configure(ManagedTransactionCacheOperator.class)
+                    .addType(TransactionCacheOperator.class)
+                    .addType(CacheOperator.class)
+                    .reserve(true)
+                    .scope(Singleton.class)
+                    .unremovable()
+                    .priority(Integer.MIN_VALUE)
+                    .checkActive(JimmerDataSourceActivation.checkActive(dataSourceName))
+                    .creator(generation -> {
+                        var body = generation.createMethod();
+                        body.return_(body.new_(ManagedTransactionCacheOperator.class));
+                    });
+            if (DataSourceUtil.isDefault(dataSourceName)) {
+                bean.addQualifier(Default.class);
             }
+            bean.addQualifier().annotation(DataSource.class).addValue("value", dataSourceName).done();
+            beans.produce(bean.done());
         }
     }
 }

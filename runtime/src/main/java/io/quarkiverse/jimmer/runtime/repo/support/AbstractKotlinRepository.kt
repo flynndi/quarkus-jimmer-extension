@@ -2,6 +2,7 @@ package io.quarkiverse.jimmer.runtime.repo.support
 
 import io.quarkiverse.jimmer.runtime.repo.KotlinRepository
 import io.quarkiverse.jimmer.runtime.repo.PageParam
+import io.quarkus.arc.Arc
 import org.babyfish.jimmer.Page
 import org.babyfish.jimmer.Slice
 import org.babyfish.jimmer.View
@@ -36,7 +37,8 @@ import kotlin.reflect.KClass
 abstract class AbstractKotlinRepository<E: Any, ID: Any>(protected val sql: KSqlClient) : KotlinRepository<E, ID> {
 
     @Suppress("UNCHECKED_CAST")
-    protected val entityType: KClass<E> = RepoOperationsData.getEntityClass(this.javaClass).let { it.kotlin as KClass<E> }
+    protected val entityType: KClass<E> = Arc.requireContainer().select(RepoOperationsData::class.java).get()
+        .getEntityClass(javaClass).kotlin as KClass<E>
 
     protected val immutableType: ImmutableType = ImmutableType.get(this.entityType.java)
 

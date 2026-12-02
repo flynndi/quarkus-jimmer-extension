@@ -4,18 +4,18 @@ import java.util.List;
 import java.util.Set;
 
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
-import io.quarkiverse.jimmer.runtime.JimmerRecorder;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig.Language;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerConfigValidator;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkus.agroal.spi.JdbcDataSourceBuildItem;
+import io.quarkus.arc.ArcContainer;
 import io.quarkus.arc.deployment.SyntheticBeansRuntimeInitBuildItem;
 import io.quarkus.arc.deployment.ValidationPhaseBuildItem.ValidationErrorBuildItem;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.Consume;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.runtime.configuration.ConfigurationException;
 
 final class JimmerConfigProcessor {
@@ -38,9 +38,13 @@ final class JimmerConfigProcessor {
     }
 
     @BuildStep(onlyIf = Enabled.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
-    @Consume(SyntheticBeansRuntimeInitBuildItem.class)
-    void validateRuntime(JimmerRecorder recorder, List<JdbcDataSourceBuildItem> dataSources) {
-        recorder.validateActiveDataSources(dataSources.stream().map(JdbcDataSourceBuildItem::getName).sorted().toList());
+    void validateRuntime(ServiceRegistrar serviceRegistrar, List<JdbcDataSourceBuildItem> dataSources) {
+        var names = dataSources.stream().map(JdbcDataSourceBuildItem::getName).sorted().toList();
+        serviceRegistrar.forService(JimmerDataSourceActivation.class.getName())
+                .atPhase(Phase.DATA)
+                .after(ArcContainer.class)
+                .require(JimmerRuntimeConfig.class)
+                .afterBuildItem(SyntheticBeansRuntimeInitBuildItem.class)
+                .onStart((ctx, config) -> JimmerConfigValidator.validateRuntime(config, names));
     }
 }

@@ -19,7 +19,7 @@ class RepositoryKotlinStartupLifecycleTest {
         @JvmField
         @RegisterExtension
         val app: QuarkusExtensionTest = RepositoryStartupTestSupport.application("kotlin",
-            DefaultBooks::class.java, NamedBooks::class.java, StartupSchema::class.java)
+            DefaultBooks::class.java, NamedBooks::class.java, StartupData::class.java)
     }
 
     @Inject
@@ -30,7 +30,7 @@ class RepositoryKotlinStartupLifecycleTest {
     lateinit var named: NamedBooks
 
     @Test
-    fun constructingRepositoriesLeavesDatabaseValidationUntilClientUse() {
+    fun readsFromBothValidatedDataSources() {
         assertEquals("Default", defaults.findById(1L).orElseThrow().name())
         assertEquals("Named", named.findById(1L).orElseThrow().name())
         assertNull(defaults.sql.javaClient.validateDatabase())
@@ -43,14 +43,14 @@ class RepositoryKotlinStartupLifecycleTest {
     interface NamedBooks : KRepository<CdiBook, Long>
 
     @Singleton
-    class StartupSchema {
+    class StartupData {
         fun initialize(@Observes event: StartupEvent, defaults: DefaultBooks,
             @DataSource("books") named: NamedBooks, defaultDataSource: javax.sql.DataSource,
             @DataSource("books") namedDataSource: javax.sql.DataSource) {
-            // Observer parameters construct both repositories before this body can initialize the schema.
-            // Reading sql.javaClient in a repository constructor would run ERROR validation too early.
-            RepositoryStartupTestSupport.createSchema(defaultDataSource, "Default")
-            RepositoryStartupTestSupport.createSchema(namedDataSource, "Named")
+            assertNull(defaults.sql.javaClient.validateDatabase())
+            assertNull(named.sql.javaClient.validateDatabase())
+            RepositoryStartupTestSupport.insertBook(defaultDataSource, "Default")
+            RepositoryStartupTestSupport.insertBook(namedDataSource, "Named")
         }
     }
 }

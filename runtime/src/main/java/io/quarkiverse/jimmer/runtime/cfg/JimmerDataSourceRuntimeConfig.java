@@ -8,19 +8,18 @@ import org.babyfish.jimmer.sql.EnumType;
 import org.babyfish.jimmer.sql.fetcher.ReferenceFetchType;
 import org.babyfish.jimmer.sql.runtime.IdOnlyTargetCheckingLevel;
 
-import io.quarkus.runtime.annotations.ConfigDocDefault;
 import io.quarkus.runtime.annotations.ConfigGroup;
 import io.smallrye.config.WithDefault;
 
 @ConfigGroup
 public interface JimmerDataSourceRuntimeConfig {
-
     /**
-     * Whether the Jimmer SQL client for this datasource is active at runtime.
-     * Set to {@code false} to deactivate the client independently of its JDBC datasource.
+     * Whether Jimmer may start its managed SQL client and transaction cache operator for this datasource.
+     * Set to {@code false} to disable both while keeping JDBC available. An inactive JDBC datasource
+     * always deactivates its Jimmer beans.
      */
-    @ConfigDocDefault("`true` for an active JDBC datasource, `false` otherwise")
-    Optional<Boolean> active();
+    @WithDefault("true")
+    boolean active();
 
     /**
      * Whether to log SQL statements executed by Jimmer.

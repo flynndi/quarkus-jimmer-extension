@@ -1,105 +1,87 @@
 package io.quarkiverse.jimmer.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
+import java.util.List;
 import java.util.function.Consumer;
+import java.util.logging.LogRecord;
 
-import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.AmbiguousResolutionException;
-import jakarta.enterprise.inject.CreationException;
 import jakarta.enterprise.inject.Disposes;
 import jakarta.enterprise.inject.Produces;
-import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 import org.babyfish.jimmer.sql.JSqlClient;
 import org.babyfish.jimmer.sql.cache.CacheOperator;
 import org.babyfish.jimmer.sql.dialect.Dialect;
 import org.babyfish.jimmer.sql.dialect.H2Dialect;
-import org.babyfish.jimmer.sql.exception.ExecutionException;
 import org.babyfish.jimmer.sql.runtime.Initializer;
-import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
+import org.jboss.logging.Logger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
+import org.junit.jupiter.params.BeforeParameterizedClassInvocation;
+import org.junit.jupiter.params.Parameter;
+import org.junit.jupiter.params.ParameterizedClass;
+import org.junit.jupiter.params.provider.EnumSource;
 
 import io.quarkus.agroal.DataSource;
+import io.quarkus.runtime.util.ExceptionUtil;
 import io.quarkus.test.QuarkusExtensionTest;
 
+@ParameterizedClass
+@EnumSource(DataSourceAmbiguousSpiTest.Scenario.class)
 class DataSourceAmbiguousSpiTest {
+
+    enum Scenario {
+        OPERATORS("quarkus.datasource", Operators.class),
+        DIALECTS("quarkus.datasource.dialects", Dialects.class),
+        BUILDERS("quarkus.datasource.builders", Builders.class);
+
+        final String configKey;
+        final Class<?> producers;
+
+        Scenario(String configKey, Class<?> producers) {
+            this.configKey = configKey;
+            this.producers = producers;
+        }
+    }
+
+    @Parameter
+    Scenario scenario;
+
     @RegisterExtension
-    static final QuarkusExtensionTest APP = new QuarkusExtensionTest()
-            .withApplicationRoot(archive -> archive.addClasses(Strategies.class, Initializers.class))
-            .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
-            .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
-            .overrideConfigKey("quarkus.datasource.db-kind", "h2")
-            .overrideConfigKey("quarkus.datasource.jdbc.url", "jdbc:h2:mem:ambiguous-operators")
-            .overrideConfigKey("quarkus.datasource.dialects.db-kind", "h2")
-            .overrideConfigKey("quarkus.datasource.dialects.jdbc.url", "jdbc:h2:mem:ambiguous-dialects")
-            .overrideConfigKey("quarkus.datasource.builders.db-kind", "h2")
-            .overrideConfigKey("quarkus.datasource.builders.jdbc.url", "jdbc:h2:mem:ambiguous-builders");
+    static final QuarkusExtensionTest APP = new QuarkusExtensionTest();
 
-    @Inject
-    JSqlClient defaults;
+    @BeforeParameterizedClassInvocation
+    static void configure(Scenario scenario) {
+        APP.resetForParameterizedClass()
+                .withApplicationRoot(archive -> archive.addClass(scenario.producers))
+                .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
+                .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
+                .overrideConfigKey(scenario.configKey + ".db-kind", "h2")
+                .overrideConfigKey(scenario.configKey + ".jdbc.url", "jdbc:h2:mem:ambiguous-" + scenario.name())
+                .assertException(failure -> {
+                    Throwable cause = ExceptionUtil.getRootCause(failure);
+                    assertEquals(AmbiguousResolutionException.class.getName(), cause.getClass().getName(), failure::toString);
+                    assertTrue(cause.getMessage().contains(scenario.producers.getName()), cause::toString);
+                });
 
-    @Inject
-    @DataSource("dialects")
-    JSqlClient dialects;
-
-    @Inject
-    @DataSource("builders")
-    JSqlClient builders;
-
-    @Inject
-    Initializers initializers;
-
-    @Test
-    void ambiguousSingletonDoesNotSilentlyFallBackToDefault() {
-        CreationException failure = assertThrows(CreationException.class,
-                () -> ((JSqlClientImplementor) dialects).getDialect());
-        // Dialect fallback runs in Jimmer's final customizer, which preserves the CDI resolution failure as its cause.
-        ExecutionException customizationFailure = assertInstanceOf(ExecutionException.class, failure.getCause());
-        assertInstanceOf(AmbiguousResolutionException.class, customizationFailure.getCause());
+        if (scenario == Scenario.BUILDERS) {
+            APP.setLogRecordPredicate(record -> Builders.class.getName().equals(record.getLoggerName()))
+                    .assertLogRecords(records -> assertEquals(List.of("created initializer", "disposed initializer"),
+                            records.stream().map(LogRecord::getMessage).toList()));
+        }
     }
 
     @Test
-    void ambiguousBuilderDoesNotSelectAnArbitraryFirstBean() {
-        CreationException failure = assertThrows(CreationException.class,
-                () -> ((JSqlClientImplementor) builders).getDialect());
-        assertInstanceOf(AmbiguousResolutionException.class, failure.getCause());
-        assertEquals(1, initializers.creations);
-        assertEquals(1, initializers.disposals);
-    }
-
-    @Test
-    void operatorsUnderBothDefaultQualifiersAreResolvedTogether() {
-        CreationException failure = assertThrows(CreationException.class,
-                () -> ((JSqlClientImplementor) defaults).getCacheOperator());
-        assertInstanceOf(AmbiguousResolutionException.class, failure.getCause());
+    void ambiguousStrategyPreventsStartup() {
+        fail("Expected ambiguous " + scenario + " to prevent startup");
     }
 
     @Singleton
-    public static class Initializers {
-        int creations;
-        int disposals;
-
-        @Produces
-        @DataSource("builders")
-        Initializer initializer() {
-            creations++;
-            return client -> {
-                throw new AssertionError("An ambiguous builder must fail before initialization");
-            };
-        }
-
-        void dispose(@Disposes @DataSource("builders") Initializer initializer) {
-            disposals++;
-        }
-    }
-
-    @ApplicationScoped
-    public static class Strategies {
+    public static class Operators {
         @Produces
         @Singleton
         CacheOperator defaultOperator() {
@@ -112,7 +94,10 @@ class DataSourceAmbiguousSpiTest {
         CacheOperator legacyDefaultOperator() {
             throw new AssertionError("An ambiguous operator must not be instantiated");
         }
+    }
 
+    @Singleton
+    public static class Dialects {
         @Produces
         @Singleton
         Dialect globalDialect() {
@@ -131,6 +116,24 @@ class DataSourceAmbiguousSpiTest {
         @DataSource("dialects")
         Dialect secondDialect() {
             return new H2Dialect();
+        }
+    }
+
+    @Singleton
+    public static class Builders {
+        private static final Logger LOG = Logger.getLogger(Builders.class);
+
+        @Produces
+        @DataSource("builders")
+        Initializer initializer() {
+            LOG.info("created initializer");
+            return client -> {
+                throw new AssertionError("An ambiguous builder must fail before initialization");
+            };
+        }
+
+        void dispose(@Disposes @DataSource("builders") Initializer initializer) {
+            LOG.info("disposed initializer");
         }
 
         @Produces

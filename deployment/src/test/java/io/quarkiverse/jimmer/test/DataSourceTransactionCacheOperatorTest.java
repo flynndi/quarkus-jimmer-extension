@@ -48,9 +48,8 @@ class DataSourceTransactionCacheOperatorTest {
     @Test
     void bindsTheOperatorToTheRealClientWithoutRecursiveInitialization() {
         assertInstanceOf(ClientProxy.class, client);
-        assertEquals(0, probe.initializations);
+        assertEquals(1, probe.initializations);
         var operator = Arc.container().select(TransactionCacheOperator.class, new DataSource.DataSourceLiteral("books")).get();
-        assertEquals(0, probe.initializations);
         operator.flush();
         assertEquals(1, probe.initializations);
         CacheOperator selected = ((JSqlClientImplementor) client).getCacheOperator();

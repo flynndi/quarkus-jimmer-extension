@@ -1,25 +1,33 @@
 package io.quarkiverse.jimmer.runtime.repo.support;
 
+import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Internal entity-type registry populated by the extension during initialization.
- * Its public visibility supports the recorder and repository implementations;
- * it is not an application registration API.
+ * Entity types of the application repositories indexed during augmentation.
  */
-public class RepoOperationsData {
+public final class RepoOperationsData {
 
-    private static volatile Map<String, Class<?>> entityTypes = Map.of();
+    private final Map<String, Class<?>> entityTypes;
 
-    public static void setEntityTypes(Map<String, Class<?>> entityTypes) {
-        RepoOperationsData.entityTypes = Map.copyOf(entityTypes);
+    public RepoOperationsData(Map<String, String> entityClassNames) {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        Map<String, Class<?>> resolved = new HashMap<>();
+        for (var entry : entityClassNames.entrySet()) {
+            try {
+                resolved.put(entry.getKey(), Class.forName(entry.getValue(), false, classLoader));
+            } catch (ClassNotFoundException | LinkageError e) {
+                throw new IllegalStateException(
+                        "Could not load entity " + entry.getValue() + " for repository " + entry.getKey(), e);
+            }
+        }
+        entityTypes = Map.copyOf(resolved);
     }
 
-    public static Class<?> getEntityClass(Class<?> repositoryClass) {
-        Map<String, Class<?>> registeredTypes = entityTypes;
+    public Class<?> getEntityClass(Class<?> repositoryClass) {
         // ArC creates subclasses for intercepted/decorated beans. Their repository superclass is indexed.
         for (Class<?> current = repositoryClass; current != null; current = current.getSuperclass()) {
-            Class<?> entityClass = registeredTypes.get(current.getName());
+            Class<?> entityClass = entityTypes.get(current.getName());
             if (entityClass != null) {
                 return entityClass;
             }

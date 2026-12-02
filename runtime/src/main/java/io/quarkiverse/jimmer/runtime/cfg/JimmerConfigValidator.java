@@ -14,8 +14,11 @@ import org.babyfish.jimmer.sql.dialect.Dialect;
 import org.babyfish.jimmer.sql.fetcher.ReferenceFetchType;
 
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
+import io.quarkus.agroal.runtime.AgroalDataSourceUtil;
+import io.quarkus.arc.ActiveResult;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import io.quarkus.runtime.configuration.ConfigurationException;
+import io.smallrye.config.Config;
 
 /** Validates configuration without creating clients, extension points, or database connections. */
 public final class JimmerConfigValidator {
@@ -100,6 +103,25 @@ public final class JimmerConfigValidator {
         }
     }
 
+    public static ActiveResult checkActive(String name) {
+        var config = Config.get().getConfigMapping(JimmerRuntimeConfig.class);
+        if (!config.dataSources().get(name).active()) {
+            String key = dataSourcePropertyPrefix(name) + "active";
+            return ActiveResult.inactive("Jimmer was deactivated by setting '" + key + "' to false.");
+        }
+        return AgroalDataSourceUtil.dataSourceInstance(name).getHandle().getBean().checkActive();
+    }
+
+    public static void validateRuntime(JimmerRuntimeConfig config, List<String> dataSourceNames) {
+        Problems problems = new Problems();
+        for (String name : dataSourceNames) {
+            if (checkActive(name).value()) {
+                validateDataSource(name, config.dataSources().get(name), problems);
+            }
+        }
+        problems.throwIfAny();
+    }
+
     public static void validateDataSources(Map<String, JimmerDataSourceRuntimeConfig> dataSources) {
         Problems problems = new Problems();
         dataSources.forEach((name, config) -> validateDataSource(name, config, problems));
@@ -113,8 +135,7 @@ public final class JimmerConfigValidator {
     }
 
     private static void validateDataSource(String name, JimmerDataSourceRuntimeConfig config, Problems problems) {
-        String prefix = DataSourceUtil.isDefault(name) ? "quarkus.jimmer."
-                : "quarkus.jimmer.\"" + name.replace("\"", "\\\"") + "\".";
+        String prefix = dataSourcePropertyPrefix(name);
         config.defaultBatchSize().ifPresent(value -> {
             if (value < 1) {
                 problems.add(prefix + "default-batch-size", "must be greater than or equal to 1");
@@ -137,6 +158,11 @@ public final class JimmerConfigValidator {
             problems.add(prefix + "default-reference-fetch-type", "must not be AUTO for the default fetch type");
         }
         config.dialect().ifPresent(className -> validateDialect(prefix + "dialect", className, problems));
+    }
+
+    private static String dataSourcePropertyPrefix(String name) {
+        return DataSourceUtil.isDefault(name) ? "quarkus.jimmer."
+                : "quarkus.jimmer.\"" + name.replace("\"", "\\\"") + "\".";
     }
 
     private static void validateDialect(String key, String className, Problems problems) {

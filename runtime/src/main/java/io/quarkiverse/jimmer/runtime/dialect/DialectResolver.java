@@ -36,16 +36,9 @@ public final class DialectResolver {
     private static final boolean POSTGRES_AVAILABLE = isDriverPresent(POSTGRES_DRIVER_CLASS);
     private static final boolean H2_AVAILABLE = isDriverPresent(H2_DRIVER_CLASS);
 
-    private static volatile Map<String, Dialect> dataSourceDialects = Map.of();
+    private final Map<String, Dialect> dataSourceDialects;
 
-    private DialectResolver() {
-    }
-
-    public static void registerDataSources(Map<String, String> dbKinds, Map<String, String> dbVersions) {
-        if (dbKinds.isEmpty()) {
-            dataSourceDialects = Map.of();
-            return;
-        }
+    public DialectResolver(Map<String, String> dbKinds, Map<String, String> dbVersions) {
         Map<String, Dialect> resolved = new LinkedHashMap<>();
         for (Map.Entry<String, String> entry : dbKinds.entrySet()) {
             String name = entry.getKey();
@@ -58,7 +51,7 @@ public final class DialectResolver {
     }
 
     @Nullable
-    public static Dialect forDataSource(String dataSourceName) {
+    public Dialect forDataSource(String dataSourceName) {
         return dataSourceDialects.get(dataSourceName);
     }
 

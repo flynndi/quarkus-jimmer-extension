@@ -233,11 +233,11 @@ export class QwcJimmerRuntime extends LitElement {
         const actual = client.actual;
         return html`
             ${client.detail ? html`<p class="muted status-detail">${client.detail}</p>` : ''}
-            <p class="muted">Active: ${client.active === null || client.active === undefined ? 'Not determined' : client.active ? 'Yes' : 'No'}</p>
+            <p class="muted">Client active: ${client.active === null || client.active === undefined ? 'Not determined' : client.active ? 'Yes' : 'No'}</p>
             <section aria-label="Configured values">
                 <h4>Configured values</h4>
                 ${configured ? html`<dl>
-                    ${this._value('Activation', configured.active)}
+                    ${this._value('Jimmer active', configured.active)}
                     ${this._value('Dialect', configured.dialect)}
                     ${this._value('Trigger type', configured.triggerType)}
                     ${this._value('Mutations require a transaction', configured.mutationTransactionRequired)}

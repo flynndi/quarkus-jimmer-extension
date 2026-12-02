@@ -150,7 +150,7 @@ New `JavaRepository` / `KotlinRepository` interfaces do not trigger implementati
 
 ### Data sources and CDI
 
-Inject `JSqlClient` or `KSqlClient` directly, with `@DataSource("name")` for a named datasource. CDI-managed clients are application-scoped: ArC creates the underlying client lazily when its proxy is first used. Each datasource has one managed client.
+Inject `JSqlClient` or `KSqlClient` directly, with `@DataSource("name")` for a named datasource. Each datasource has one application-scoped client. Active clients are initialized before the application receives its startup event.
 
 SQL client beans have no CDI bean name or `@Named` alias. Replace `@Named("jimmer_name")` with `@DataSource("name")` for both Java and Kotlin clients.
 
@@ -158,21 +158,19 @@ For programmatic lookup, use `Jimmer.getDefaultJSqlClient()` / `Jimmer.getDefaul
 
 The `QuarkusJSqlClientContainer` / `QuarkusKSqlClientContainer` types, their `UnConfigured` subclasses, `get*Container()` methods, and `jimmer_container_*` named beans have been removed. Replace container injection with direct client injection and container lookups with the corresponding `Jimmer` client lookup method. Replace `@Named("jimmer_container_name")` with `@DataSource("name")`; the default client needs no datasource qualifier.
 
-Injecting a client proxy alone does not initialize it or validate its active state; calling an inactive client fails on first use. Construction failures are reported as CDI creation errors with the underlying cause preserved.
+Jimmer applies `quarkus.jimmer.database-validation-mode` during startup. The default, `NONE`, skips schema checks. `WARNING` logs mapping mismatches and `ERROR` fails startup even when no repository or client is injected. Prepare the schema before client initialization when validation is enabled.
 
-Constructing a legacy or current repository leaves its managed SQL client uninitialized. On first use, Jimmer builds the client and applies `quarkus.jimmer.database-validation-mode`. The default, `NONE`, skips schema checks. For a mapping mismatch, `WARNING` logs the problem and `ERROR` fails client creation.
-
-A Jimmer client uses its matching Quarkus Agroal datasource. Named datasources do not require a default datasource. `quarkus.jimmer.active=false` (or `quarkus.jimmer.<datasource-name>.active=false`) deactivates that client; an inactive datasource also deactivates its client and transaction cache operator. Use `InjectableInstance` and check the bean's active state when choosing between clients that may be inactive.
+With `quarkus.jimmer.active=true` (the default), the managed SQL client and the extension's transaction cache operator follow their Agroal datasource's active state. For example, `quarkus.jimmer."audit".active=false` deactivates both Jimmer beans and skips Jimmer's startup validation for `audit`. An active `audit` datasource remains available for JDBC. Named datasources can be used on their own. Use `InjectableInstance` and check the bean's active state when choosing between clients that may be inactive.
 
 For single-valued CDI extension points such as `Dialect`, `ConnectionManager`, and `Consumer<JSqlClient.Builder>`, an explicit `@DataSource(name)` bean takes precedence over an ordinary `@Default` bean. This includes `@DataSource("<default>")` for the default datasource. If no datasource-qualified bean matches, the ordinary default bean is used. Ambiguous beans at the selected level fail resolution instead of silently selecting one or falling back. Collection extension points, such as filters and customizers, include global beans and beans for the matching datasource. Supported Jimmer extension-point beans are retained automatically; they do not need `@Unremovable`.
 
 SPI beans may inject the matching client for later use. During construction, `@PostConstruct`, `customize`, or `initialize`, do not call back through the injected proxy if that client is being created. An `Initializer` should use the client passed to its callback.
 
-Each CDI-managed SQL client owns the `@Dependent` plugins it obtains, including generators and resolvers looked up on first use. Destroying the client runs their `@PreDestroy` callbacks or producer disposers. A failed client build also releases the plugins it already obtained. Manual clients created by `SqlClients.java(...)` or `SqlClients.kotlin(...)` have no corresponding close hook.
+SPI beans used to build a managed client must be available during startup, before a request context exists. Each CDI-managed SQL client owns the `@Dependent` plugins it obtains, including generators and resolvers looked up on first use. Destroying the client runs their `@PreDestroy` callbacks or producer disposers. A failed client build also releases the plugins it already obtained. Manual clients created by `SqlClients.java(...)` or `SqlClients.kotlin(...)` have no corresponding close hook.
 
 Only the selected Java or Kotlin filters, customizers, and initializers are instantiated. Connection and dialect defaults are completed after Jimmer executes the user customizers. A customizer's explicit dialect avoids JDBC dialect probing; if it replaces the connection manager, dialect detection uses the replacement.
 
-CDI-managed clients select their `CacheOperator` through ArC, including `@DefaultBean` and alternative priorities. The default datasource accepts both ordinary `@Default` and the legacy `@DataSource("<default>")` form; unresolved ambiguity fails client creation. Named clients require a matching `@DataSource(name)` operator and do not fall back to the default datasource's operator.
+CDI-managed clients select their `CacheOperator` through ArC, including CDI reserve beans and alternative priorities. The default datasource accepts both ordinary `@Default` and the legacy `@DataSource("<default>")` form; unresolved ambiguity fails client creation. Named clients require a matching `@DataSource(name)` operator and do not fall back to the default datasource's operator.
 
 `SqlClients.java(...)` and `SqlClients.kotlin(...)` build independent clients immediately; construction failures are reported by the factory call. They select `CacheFactory` beans by datasource, falling back to the default factory, and accept builder overrides. They do not automatically select `CacheOperator` beans: a `TransactionCacheOperator` instance cannot be shared by multiple SQL clients. Configure a dedicated operator through the builder when needed; an instance outside CDI requires application-managed flushing and retry. Manual clients publish CDI database events that participate in the same datasource-level completion flushing as managed clients.
 
@@ -214,7 +212,7 @@ quarkus.swagger-ui.urls.jimmer=/jimmer/openapi.yml
 
 The former Jimmer `client.openapi.ui-path` and `ref-path` settings have been removed. Use `quarkus.swagger-ui.path` and `quarkus.swagger-ui.urls.<name>` instead. For grouped documents, configure named URLs such as `quarkus.swagger-ui.urls.public=/jimmer/openapi.yml?groups=public`; the UI no longer forwards its own `groups` query parameter. See [Swagger UI migration](docs/modules/ROOT/pages/index.adoc#swagger-ui) for management ports, external documents, and production behavior.
 
-Configuration errors report the complete property keys at build time or runtime initialization, without opening database connections or eagerly creating clients. The checks use Quarkus configuration APIs and do not require Hibernate Validator. See [optional integrations and validation](docs/modules/ROOT/pages/index.adoc#optional-integrations) for the dependency and migration contracts.
+Configuration validation reports the full property keys before managed clients are initialized. The checks use Quarkus configuration APIs and do not require Hibernate Validator. See [optional integrations and validation](docs/modules/ROOT/pages/index.adoc#optional-integrations) for the dependency and migration contracts.
 
 Client configuration is grouped in `runtime.cfg.JimmerClientConfig` and `JimmerOpenApiConfig`, still accessed through `JimmerBuildTimeConfig.client()` with the same configuration keys. OpenAPI handlers convert fixed document settings once and create an independent Jimmer generator for each request. Absent title, description, and version use Jimmer's defaults; incomplete security-scheme configuration is rejected at build time. See the [client configuration migration notes](docs/modules/ROOT/pages/index.adoc#optional-integrations) when using configuration interfaces directly from Java.
 

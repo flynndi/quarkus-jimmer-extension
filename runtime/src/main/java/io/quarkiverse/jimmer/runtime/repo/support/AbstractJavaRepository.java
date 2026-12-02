@@ -32,6 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 import io.quarkiverse.jimmer.runtime.repo.JavaRepository;
 import io.quarkiverse.jimmer.runtime.repo.PageParam;
+import io.quarkus.arc.Arc;
 
 /**
  * Base implementation of {@link JavaRepository}
@@ -57,7 +58,8 @@ public class AbstractJavaRepository<E, ID> implements JavaRepository<E, ID> {
     @SuppressWarnings("unchecked")
     public AbstractJavaRepository(JSqlClient sql) {
         this.sql = Objects.requireNonNull(sql, "sqlClient is required");
-        this.entityType = (Class<E>) RepoOperationsData.getEntityClass(this.getClass());
+        var repositories = Arc.requireContainer().select(RepoOperationsData.class).get();
+        this.entityType = (Class<E>) repositories.getEntityClass(getClass());
         this.type = ImmutableType.get(entityType);
         if (!type.isEntity()) {
             throw new IllegalArgumentException(

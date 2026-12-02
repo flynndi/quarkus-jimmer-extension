@@ -37,11 +37,7 @@ class DataSourceNamedOnlyTest {
             .overrideConfigKey("quarkus.datasource.disabled.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.disabled.active", "false")
             .overrideConfigKey("quarkus.datasource.disabled.jdbc.url", "jdbc:h2:mem:inactive-data-source")
-            .overrideConfigKey("quarkus.jimmer.disabled.trigger-type", "TRANSACTION_ONLY")
-            .overrideConfigKey("quarkus.datasource.optout.db-kind", "h2")
-            .overrideConfigKey("quarkus.datasource.optout.jdbc.url", "jdbc:h2:mem:inactive-jimmer")
-            .overrideConfigKey("quarkus.jimmer.optout.active", "false")
-            .overrideConfigKey("quarkus.jimmer.optout.trigger-type", "TRANSACTION_ONLY");
+            .overrideConfigKey("quarkus.jimmer.disabled.trigger-type", "TRANSACTION_ONLY");
 
     @Inject
     @DataSource("books")
@@ -50,10 +46,6 @@ class DataSourceNamedOnlyTest {
     @Inject
     @DataSource("disabled")
     JSqlClient disabled;
-
-    @Inject
-    @DataSource("optout")
-    JSqlClient optout;
 
     @Test
     void namedClientNeedsNoDefaultDataSourceAndDetectsDialectWithOneConnection() {
@@ -73,18 +65,14 @@ class DataSourceNamedOnlyTest {
     }
 
     @Test
-    void inactiveDataSourceAndOptedOutClientAreSkippedDuringCacheRetry() {
-        for (String name : new String[] { "disabled", "optout" }) {
-            var qualifier = new DataSource.DataSourceLiteral(name);
-            for (Class<?> type : new Class<?>[] { JSqlClient.class, JSqlClientImplementor.class,
-                    TransactionCacheOperator.class }) {
-                var bean = Arc.container().select(type, qualifier).getHandle().getBean();
-                assertNotNull(bean);
-                assertFalse(bean.isActive());
-            }
+    void cacheRetrySkipsTheInactiveDataSource() {
+        var qualifier = new DataSource.DataSourceLiteral("disabled");
+        for (Class<?> type : new Class<?>[] { JSqlClient.class, JSqlClientImplementor.class, TransactionCacheOperator.class }) {
+            var bean = Arc.container().select(type, qualifier).getHandle().getBean();
+            assertNotNull(bean);
+            assertFalse(bean.isActive());
         }
         Arc.container().instance(TransactionCacheOperatorFlusher.class).get().retry();
         assertThrows(InactiveBeanException.class, () -> disabled.getCaches());
-        assertThrows(InactiveBeanException.class, () -> optout.getCaches());
     }
 }

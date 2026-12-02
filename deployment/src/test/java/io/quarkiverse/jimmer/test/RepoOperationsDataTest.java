@@ -1,5 +1,6 @@
 package io.quarkiverse.jimmer.test;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,18 +13,17 @@ import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import io.quarkiverse.jimmer.runtime.repo.RepoRecord;
 import io.quarkiverse.jimmer.runtime.repo.support.RepoOperationsData;
 
-class RepoRecordTest {
+class RepoOperationsDataTest {
 
     @Test
-    void resolvesEntitiesWithoutInitializationBeforePublishingRepositoryMappings() {
+    void resolvesEntitiesWithoutInitializationAndIdentifiesMissingMappings() {
         String entity = LoadOnlyEntity.class.getName();
         String missingEntity = "example.MissingEntity";
         String missingRepository = "example.MissingRepository";
         Map<String, String> mappings = new LinkedHashMap<>();
-        mappings.put(RepoRecordTest.class.getName(), entity);
+        mappings.put(RepoOperationsDataTest.class.getName(), entity);
         mappings.put(missingRepository, missingEntity);
 
         Set<String> requested = new HashSet<>();
@@ -38,7 +38,7 @@ class RepoRecordTest {
         IllegalStateException failure;
         try {
             Thread.currentThread().setContextClassLoader(loader);
-            failure = assertThrows(IllegalStateException.class, () -> new RepoRecord().registerRepositoryEntities(mappings));
+            failure = assertThrows(IllegalStateException.class, () -> new RepoOperationsData(mappings));
         } finally {
             Thread.currentThread().setContextClassLoader(original);
         }
@@ -48,7 +48,9 @@ class RepoRecordTest {
         assertTrue(failure.getMessage().contains(missingRepository));
         assertTrue(failure.getMessage().contains(missingEntity));
         assertInstanceOf(ClassNotFoundException.class, failure.getCause());
-        assertThrows(IllegalArgumentException.class, () -> RepoOperationsData.getEntityClass(RepoRecordTest.class));
+        var metadata = new RepoOperationsData(Map.of(RepoOperationsDataTest.class.getName(), entity));
+        assertEquals(LoadOnlyEntity.class, metadata.getEntityClass(getClass()));
+        assertThrows(IllegalArgumentException.class, () -> metadata.getEntityClass(String.class));
     }
 
     static class LoadOnlyEntity {

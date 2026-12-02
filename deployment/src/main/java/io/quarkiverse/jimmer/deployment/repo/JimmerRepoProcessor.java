@@ -1,8 +1,10 @@
 package io.quarkiverse.jimmer.deployment.repo;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
+import jakarta.inject.Singleton;
 
 import org.jboss.jandex.ClassInfo;
 import org.jboss.jandex.DotName;
@@ -11,15 +13,16 @@ import org.jboss.jandex.Type;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.JavaEnabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.KotlinEnabled;
-import io.quarkiverse.jimmer.runtime.repo.RepoRecord;
 import io.quarkiverse.jimmer.runtime.repo.support.AbstractJavaRepository;
 import io.quarkiverse.jimmer.runtime.repo.support.AbstractKotlinRepository;
+import io.quarkiverse.jimmer.runtime.repo.support.RepoOperationsData;
+import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
 import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.BuildSteps;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.util.JandexUtil;
 
@@ -56,12 +59,16 @@ final class JimmerRepoProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void registerRepositoryEntities(RepoRecord recorder, List<RepositoryEntityBuildItem> repositories) {
-        Map<String, String> entityClassNames = new HashMap<>();
-        for (RepositoryEntityBuildItem repository : repositories) {
-            entityClassNames.put(repository.repositoryClassName(), repository.entityClassName());
-        }
-        recorder.registerRepositoryEntities(entityClassNames);
+    SyntheticBeanBuildItem registerRepositoryEntities(ServiceRegistrar services, List<RepositoryEntityBuildItem> repositories) {
+        Map<String, String> entityClassNames = repositories.stream().collect(Collectors.toUnmodifiableMap(
+                RepositoryEntityBuildItem::repositoryClassName, RepositoryEntityBuildItem::entityClassName));
+        services.forService(RepoOperationsData.class)
+                .atPhase(Phase.STATIC_INIT)
+                .onStart(ctx -> new RepoOperationsData(entityClassNames));
+        return SyntheticBeanBuildItem.configure(RepoOperationsData.class)
+                .serviceValue(RepoOperationsData.class)
+                .scope(Singleton.class)
+                .unremovable()
+                .done();
     }
 }

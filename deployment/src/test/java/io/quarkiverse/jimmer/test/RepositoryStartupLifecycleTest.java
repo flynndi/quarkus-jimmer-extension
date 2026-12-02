@@ -1,7 +1,6 @@
 package io.quarkiverse.jimmer.test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.sql.SQLException;
@@ -24,7 +23,7 @@ class RepositoryStartupLifecycleTest {
 
     @RegisterExtension
     static final QuarkusExtensionTest APP = RepositoryStartupTestSupport.application("java",
-            DefaultBooks.class, NamedBooks.class, StartupSchema.class);
+            DefaultBooks.class, NamedBooks.class, StartupData.class);
 
     @Inject
     DefaultBooks defaults;
@@ -34,7 +33,7 @@ class RepositoryStartupLifecycleTest {
     NamedBooks named;
 
     @Test
-    void constructingRepositoriesLeavesDatabaseValidationUntilClientUse() {
+    void readsFromBothValidatedDataSources() {
         assertEquals("Default", defaults.findById(1L).orElseThrow().name());
         assertEquals("Named", named.findById(1L).orElseThrow().name());
         assertNull(defaults.sql().validateDatabase());
@@ -49,17 +48,15 @@ class RepositoryStartupLifecycleTest {
     }
 
     @Singleton
-    public static class StartupSchema {
+    public static class StartupData {
 
         void initialize(@Observes StartupEvent event, DefaultBooks defaults, @DataSource("books") NamedBooks named,
                 javax.sql.DataSource defaultDataSource, @DataSource("books") javax.sql.DataSource namedDataSource)
                 throws SQLException {
-            // ArC constructs both singleton repositories before entering this observer. ERROR validation must
-            // not run in their constructors, since this observer owns the application's schema initialization.
-            assertNotNull(defaults);
-            assertNotNull(named);
-            RepositoryStartupTestSupport.createSchema(defaultDataSource, "Default");
-            RepositoryStartupTestSupport.createSchema(namedDataSource, "Named");
+            assertNull(defaults.sql().validateDatabase());
+            assertNull(named.sql().validateDatabase());
+            RepositoryStartupTestSupport.insertBook(defaultDataSource, "Default");
+            RepositoryStartupTestSupport.insertBook(namedDataSource, "Named");
         }
     }
 }
