@@ -158,7 +158,7 @@ final class JimmerClientProcessor {
 
     @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class, onlyIfNot = Jackson2Present.class)
     void pruneJackson2MetadataMembers(BuildProducer<BytecodeTransformerBuildItem> transformers) {
-        // GraalVM 25 enumerates declared classes for every registered type. Jimmer 0.12.5 lists
+        // GraalVM 25 enumerates declared classes for every registered type. Jimmer lists
         // Jackson 2 serializers as members of the same metadata types that Jackson 3 must reflect on.
         for (String metadataClass : JIMMER_CLIENT_METADATA_CLASSES) {
             transformers.produce(new BytecodeTransformerBuildItem(metadataClass, (name, visitor) -> {

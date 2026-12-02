@@ -29,7 +29,7 @@ public class QuarkusLogicalDeletedValueGeneratorProvider implements LogicalDelet
 
     @Override
     public LogicalDeletedValueGenerator<?> get(String ref, JSqlClient sqlClient) throws Exception {
-        // Jimmer 0.12.5 discards the provider exception when resolving generatorRef.
+        // Jimmer discards the provider exception when resolving generatorRef.
         return beans.named(LogicalDeletedValueGenerator.class, ref, LOG::error);
     }
 }

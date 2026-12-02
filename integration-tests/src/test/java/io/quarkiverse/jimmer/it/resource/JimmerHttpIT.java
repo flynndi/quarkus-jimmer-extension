@@ -49,7 +49,7 @@ public class JimmerHttpIT extends JimmerHttpTestCase {
         String prefix = RemoteKeyPrefixProvider.DEFAULT.typeKeyPrefix(ImmutableType.get(UserRole.class));
         var redis = Redisson.create(Config.fromYAML(JimmerHttpIT.class.getResource("/redisson-test.yaml")));
         var bucket = redis.getBucket(prefix + id, StringCodec.INSTANCE);
-        // RedissonCacheLocker in Jimmer 0.12.5 uses this lock name for a single missed key.
+        // Jimmer's RedissonCacheLocker uses this lock name for a single missed key.
         var lock = redis.getLock("$lock$" + prefix + "-" + id);
         try {
             assertFalse(bucket.isExists(), "The first read must miss the shared cache");

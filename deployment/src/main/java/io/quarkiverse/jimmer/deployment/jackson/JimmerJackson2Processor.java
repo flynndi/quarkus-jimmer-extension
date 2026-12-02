@@ -26,7 +26,7 @@ final class JimmerJackson2Processor {
 
     @BuildStep(onlyIf = NativeOrNativeSourcesBuild.class, onlyIfNot = Jackson2Present.class)
     BytecodeTransformerBuildItem pruneUnusedJackson2BinLogHelper() {
-        // BinLogImpl in Jimmer 0.12.5 retains an unused private helper whose signature GraalVM resolves
+        // Jimmer's BinLogImpl retains an unused private helper whose signature GraalVM resolves
         // when enumerating the methods of the registered BinLog implementation.
         return new BytecodeTransformerBuildItem("org.babyfish.jimmer.sql.event.binlog.impl.BinLogImpl",
                 (name, visitor) -> new ClassVisitor(Opcodes.ASM9, visitor) {
