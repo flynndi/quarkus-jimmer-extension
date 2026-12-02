@@ -1,12 +1,15 @@
 package io.quarkiverse.jimmer.runtime.dialect;
 
 import java.lang.reflect.InvocationTargetException;
+import java.sql.DatabaseMetaData;
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
 import org.babyfish.jimmer.sql.dialect.Dialect;
 import org.babyfish.jimmer.sql.dialect.H2Dialect;
+import org.babyfish.jimmer.sql.dialect.MariaDbDialect;
 import org.babyfish.jimmer.sql.dialect.MySql5Dialect;
 import org.babyfish.jimmer.sql.dialect.MySqlDialect;
 import org.babyfish.jimmer.sql.dialect.OracleDialect;
@@ -14,6 +17,7 @@ import org.babyfish.jimmer.sql.dialect.PostgresDialect;
 import org.babyfish.jimmer.sql.dialect.SQLiteDialect;
 import org.babyfish.jimmer.sql.dialect.SqlServerDialect;
 import org.babyfish.jimmer.sql.dialect.TiDBDialect;
+import org.jboss.logging.Logger;
 import org.jetbrains.annotations.Nullable;
 
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
@@ -26,6 +30,8 @@ import io.quarkus.datasource.common.runtime.DatabaseKind;
  * constant-fold optional driver checks and prune unreachable dialect branches.
  */
 public final class DialectResolver {
+
+    private static final Logger LOG = Logger.getLogger(DialectResolver.class);
 
     private static final String POSTGRES_DIALECT_CLASS = "org.babyfish.jimmer.sql.dialect.PostgresDialect";
     private static final String H2_DIALECT_CLASS = "org.babyfish.jimmer.sql.dialect.H2Dialect";
@@ -63,6 +69,20 @@ public final class DialectResolver {
     @Nullable
     public static Dialect fromProductName(@Nullable String databaseProductName) {
         return resolve(databaseProductName, null, true);
+    }
+
+    @Nullable
+    static Dialect fromMetadata(DatabaseMetaData metadata) throws SQLException {
+        String productName = metadata.getDatabaseProductName();
+        if (!DatabaseKind.isMariaDB(productName)) {
+            return fromProductName(productName);
+        }
+        try {
+            return new MariaDbDialect(metadata.getDatabaseMajorVersion(), metadata.getDatabaseMinorVersion());
+        } catch (SQLException e) {
+            LOG.debug("MariaDB version unavailable; using baseline locking syntax", e);
+            return new MariaDbDialect();
+        }
     }
 
     @Nullable
@@ -155,13 +175,25 @@ public final class DialectResolver {
                 yield new PostgresDialect();
             }
             case DatabaseKind.MYSQL -> isMySql5(dbVersion) ? new MySql5Dialect() : new MySqlDialect();
-            case DatabaseKind.MARIADB -> new MySqlDialect();
+            case DatabaseKind.MARIADB -> mariaDbDialect(dbVersion);
             case DatabaseKind.ORACLE -> new OracleDialect();
             case DatabaseKind.MSSQL -> new SqlServerDialect();
             case "sqlite" -> new SQLiteDialect();
             case "tidb" -> new TiDBDialect();
             default -> null;
         };
+    }
+
+    private static MariaDbDialect mariaDbDialect(@Nullable String dbVersion) {
+        if (dbVersion != null) {
+            String[] parts = dbVersion.trim().split("\\.", 3);
+            try {
+                return new MariaDbDialect(Integer.parseInt(parts[0]), parts.length > 1 ? Integer.parseInt(parts[1]) : 0);
+            } catch (NumberFormatException ignored) {
+                // Without a known server version, only enable the baseline locking syntax.
+            }
+        }
+        return new MariaDbDialect();
     }
 
     private static boolean isMySql5(@Nullable String dbVersion) {

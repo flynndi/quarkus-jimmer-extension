@@ -25,6 +25,13 @@ quarkus:
         min-size: 2
         max-size: 8
         url: jdbc:h2:mem:bd2;TRACE_LEVEL_SYSTEM_OUT=3
+  flyway:
+    <default>:
+      locations: db/migration/books
+      migrate-at-start: true
+    DB2:
+      locations: db/migration/roles
+      migrate-at-start: true
   log:
     level: DEBUG
   redisson:
@@ -94,8 +101,7 @@ quarkus:
       explicit-batch-enabled: false
       dumb-batch-acceptable: false
       constraint-violation-translatable: true
-    database-validation:
-      mode: NONE
+    database-validation-mode: ERROR
     error-translator:
       disabled: false
       debug-info-supported: true

@@ -13,7 +13,7 @@
     <skipITs>true</skipITs>
     <redisson.version>4.8.0</redisson.version>
     <native.surefire.skip>${skipITs}</native.surefire.skip>
-    <quarkus.native.resources.includes>h2-database*.sql,redisson-test.yaml</quarkus.native.resources.includes>
+    <quarkus.native.resources.includes>redisson-test.yaml</quarkus.native.resources.includes>
   </properties>
   <dependencies>
     <dependency>
@@ -41,6 +41,10 @@
       <groupId>io.quarkus</groupId>
       <artifactId>quarkus-jdbc-h2</artifactId>
       <scope>runtime</scope>
+    </dependency>
+    <dependency>
+      <groupId>io.quarkus</groupId>
+      <artifactId>quarkus-flyway</artifactId>
     </dependency>
     <dependency>
       <groupId>io.quarkus</groupId>

@@ -31,6 +31,7 @@ import org.babyfish.jimmer.sql.dialect.ApplicationDialect;
 import org.babyfish.jimmer.sql.dialect.DefaultDialect;
 import org.babyfish.jimmer.sql.dialect.Dialect;
 import org.babyfish.jimmer.sql.dialect.H2Dialect;
+import org.babyfish.jimmer.sql.dialect.MariaDbDialect;
 import org.babyfish.jimmer.sql.dialect.MySql5Dialect;
 import org.babyfish.jimmer.sql.dialect.MySqlDialect;
 import org.babyfish.jimmer.sql.dialect.MySqlStyleDialect;
@@ -134,7 +135,8 @@ class JimmerProcessorTest {
     void optionalDialectsAndTheirSubclassesRequireTheRuntimeDriver() throws Exception {
         Indexer indexer = new Indexer();
         for (Class<?> type : List.of(Dialect.class, DefaultDialect.class, H2Dialect.class, PostgresDialect.class,
-                MySqlStyleDialect.class, MySqlDialect.class, MySql5Dialect.class, OracleDialect.class, SQLiteDialect.class,
+                MySqlStyleDialect.class, MySqlDialect.class, MySql5Dialect.class, MariaDbDialect.class, OracleDialect.class,
+                SQLiteDialect.class,
                 SqlServerDialect.class, TiDBDialect.class, AbstractPostgresDialect.class, CustomPostgresDialect.class,
                 CustomH2Dialect.class, ParameterizedH2Dialect.class)) {
             indexer.indexClass(type);
@@ -169,7 +171,7 @@ class JimmerProcessorTest {
                         .collect(Collectors.toMap(entry -> entry.getKey().getName(), Map.Entry::getValue)),
                         conditions.stream().collect(Collectors.toMap(ReflectiveClassConditionBuildItem::getClassName,
                                 ReflectiveClassConditionBuildItem::getTypeReached)));
-                var expected = new HashSet<Class<?>>(List.of(MySqlDialect.class, MySql5Dialect.class,
+                var expected = new HashSet<Class<?>>(List.of(MySqlDialect.class, MySql5Dialect.class, MariaDbDialect.class,
                         OracleDialect.class, SQLiteDialect.class, SqlServerDialect.class, TiDBDialect.class));
                 if (runtime) {
                     for (var type : List.of(PostgresDialect.class, CustomPostgresDialect.class, H2Dialect.class,

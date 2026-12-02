@@ -6,7 +6,7 @@ Use Jimmer's data access APIs with Quarkus CDI, datasources, and transaction man
 
 == Installation
 
-This source branch currently uses coordinates `io.github.flynndi:quarkus-jimmer:0.0.1.CR69` and Jimmer `0.12.5`.
+This source branch currently uses coordinates `io.github.flynndi:quarkus-jimmer:0.0.1.CR69` and Jimmer `0.12.6`.
 Build and install the branch artifacts locally; the already published CR60 artifact does not include this upgrade.
 Use the same Jimmer version for the entity APT/KSP processor and runtime; older published extension versions retain their own dependency versions.
 
@@ -21,8 +21,8 @@ For instance, with Maven, add the following dependency to your POM file:
 </dependency>
 ----
 
-For Java entities, configure `org.babyfish.jimmer:jimmer-apt:0.12.5` as the annotation processor.
-For Kotlin entities, configure `org.babyfish.jimmer:jimmer-ksp:0.12.5` with your Kotlin/KSP build setup.
+For Java entities, configure `org.babyfish.jimmer:jimmer-apt:0.12.6` as the annotation processor.
+For Kotlin entities, configure `org.babyfish.jimmer:jimmer-ksp:0.12.6` with your Kotlin/KSP build setup.
 
 When upgrading to Jimmer `0.12.4`, update the processor in every entity module and run a clean build.
 The generated Draft implementation contract has changed: entity code generated before `0.12.4`
@@ -35,7 +35,7 @@ Core data access uses CDI, Agroal, Narayana, and Jackson 3.
 Quarkus registers Jimmer's `ImmutableModuleV3` with the application `JsonMapper`.
 Applications updating a Redis binder or microservice exchange should inject `tools.jackson.databind.json.JsonMapper`.
 Jackson 3 continues to use annotations such as `com.fasterxml.jackson.annotation.JsonProperty`.
-Rebuild generated input DTOs with Jimmer 0.12.5 and Jackson 3 on the model module's compile classpath.
+Rebuild generated input DTOs with Jimmer 0.12.6 and Jackson 3 on the model module's compile classpath.
 If an enum overrides `toString()` and existing JSON stores its constant names, disable
 `EnumFeature.READ_ENUMS_USING_TO_STRING` and `EnumFeature.WRITE_ENUMS_USING_TO_STRING` in a
 `JsonMapperBuilderCustomizer` to preserve those names in HTTP payloads, Redis entries, and `@Serialized` columns.
@@ -46,12 +46,12 @@ when the application needs Quartz. Quarkus selects the scheduler implementation 
 [cols="1,2,2",options="header"]
 |===
 |Integration |Application dependency |Activation
-|Kotlin SQL |`org.babyfish.jimmer:jimmer-sql-kotlin:0.12.5` |Set `quarkus.jimmer.language=kotlin` for managed Kotlin clients; manual Kotlin clients are also available when the library is present
+|Kotlin SQL |`org.babyfish.jimmer:jimmer-sql-kotlin:0.12.6` |Set `quarkus.jimmer.language=kotlin` for managed Kotlin clients; manual Kotlin clients are also available when the library is present
 |String Fetcher compilation |`org.antlr:antlr4-runtime` |Required when using Jimmer's `FetcherCompiler`; normal Java/Kotlin SQL and generated Fetchers do not need it
 |Transaction-cache periodic retry |`io.quarkus:quarkus-scheduler` or `io.quarkus:quarkus-quartz` |A managed datasource uses transaction triggers; interval defaults to `5s`, and `off` disables retry
 |Redis / Caffeine cache adapters |`io.quarkus:quarkus-redis-client` / `io.quarkus:quarkus-caffeine` as used by the application |Explicit application cache factory or binders; installing a dependency does not enable caching
 |REST exception translation |`io.quarkus:quarkus-rest-jackson` |Set `quarkus.jimmer.error-translator.enabled=true`
-|OpenAPI and TypeScript generation |`org.babyfish.jimmer:jimmer-client:0.12.5` |Call the generators with resolved metadata; no HTTP dependency or endpoint path is required
+|OpenAPI and TypeScript generation |`org.babyfish.jimmer:jimmer-client:0.12.6` |Call the generators with resolved metadata; no HTTP dependency or endpoint path is required
 |OpenAPI and TypeScript endpoints |The generation library, HTTP support and JAX-RS/Quarkus REST metadata APIs, normally supplied by `io.quarkus:quarkus-rest` |Explicitly configure the endpoint paths
 |Swagger UI |`io.quarkus:quarkus-swagger-ui` |Configure `quarkus.swagger-ui.urls` to reference a document; production also requires `always-include=true`
 |Default outbound microservice HTTP exchange |`io.quarkus:quarkus-rest-client` |Configure `quarkus.jimmer.micro-service-name`; auto-enabled when the dependency is present, and replaceable by an application exchange
@@ -100,7 +100,7 @@ also requires an explicit dependency on the ordinary Jimmer library; no addition
 <dependency>
     <groupId>org.babyfish.jimmer</groupId>
     <artifactId>jimmer-client</artifactId>
-    <version>0.12.5</version>
+    <version>0.12.6</version>
 </dependency>
 ----
 
@@ -381,6 +381,10 @@ Destroying the client runs their `@PreDestroy` callbacks or producer disposers. 
 Only the selected language's filters, customizers, and initializers are instantiated.
 Connection and dialect defaults are completed after user customizers run.
 An explicit dialect skips JDBC probing; replacing the connection manager makes detection use that connection manager.
+
+For `db-kind=mariadb`, the extension selects Jimmer's `MariaDbDialect` using the datasource version supplied by Quarkus.
+Set `db-version` explicitly if the server is older than the Quarkus default. JDBC dialect detection reads the major and minor version from the server.
+MariaDB 10.3+ supports `NOWAIT` and `WAIT n`. From 10.6, Jimmer can also issue `FOR UPDATE SKIP LOCKED` on InnoDB. With an unknown version, only basic locking reads are available.
 
 CDI-managed clients select their `CacheOperator` through ArC, including CDI reserve beans and alternative priorities.
 The default datasource accepts ordinary `@Default` and the legacy `@DataSource("<default>")` form; unresolved ambiguity fails client creation.
