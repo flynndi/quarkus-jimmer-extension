@@ -13,7 +13,6 @@ import org.babyfish.jimmer.sql.DraftInterceptor;
 import org.babyfish.jimmer.sql.JSqlClient;
 import org.babyfish.jimmer.sql.cache.CacheAbandonedCallback;
 import org.babyfish.jimmer.sql.cache.CacheFactory;
-import org.babyfish.jimmer.sql.cache.CacheOperator;
 import org.babyfish.jimmer.sql.di.AopProxyProvider;
 import org.babyfish.jimmer.sql.di.LogicalDeletedValueGeneratorProvider;
 import org.babyfish.jimmer.sql.di.TransientResolverProvider;
@@ -60,9 +59,7 @@ import io.quarkiverse.jimmer.runtime.meta.QuarkusMetaStringResolver;
 import io.quarkiverse.jimmer.runtime.transaction.QuarkusTransactionExecutor;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkiverse.jimmer.runtime.util.JimmerJsonCodecs;
-import io.quarkus.agroal.DataSource.DataSourceLiteral;
 import io.quarkus.arc.ArcContainer;
-import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -89,7 +86,7 @@ final class QuarkusSqlClientFactory {
         return buildSqlClient(
                 dataSource,
                 beans,
-                builder -> builder.setCacheOperator(resolveCacheOperator(beans)),
+                builder -> builder.setCacheOperator(beans.resolveCacheOperator()),
                 isKotlin);
     }
 
@@ -234,16 +231,6 @@ final class QuarkusSqlClientFactory {
         builder.addCustomizers(
                 customized -> configureConnectionAndDialect(customized, beans, explicitDataSource, configuredDialect));
         return (JSqlClientImplementor) builder.build();
-    }
-
-    @Nullable
-    private static CacheOperator resolveCacheOperator(SqlClientBeans beans) {
-        String dataSourceName = beans.dataSourceName();
-        var named = new DataSourceLiteral(dataSourceName);
-        // Retain the original @DataSource("<default>") override while also supporting ordinary @Default beans.
-        return DataSourceUtil.isDefault(dataSourceName)
-                ? beans.resolve(CacheOperator.class, named, Default.Literal.INSTANCE)
-                : beans.resolve(CacheOperator.class, named);
     }
 
     private void configureConnectionAndDialect(

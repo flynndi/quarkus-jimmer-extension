@@ -13,6 +13,7 @@ import org.babyfish.jimmer.sql.kt.KSqlClient;
 import org.babyfish.jimmer.sql.kt.KSqlClientKt;
 import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 
+import io.quarkiverse.jimmer.runtime.cache.impl.ManagedTransactionCacheOperator;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.event.QuarkusEventDispatcher;
@@ -50,7 +51,7 @@ public final class SqlClientCreators {
     private static <T> T createSqlClient(SyntheticCreationalContext<?> context, boolean kotlin,
             Function<JSqlClientImplementor, T> adapt) {
         String name = (String) context.getParams().get(DATA_SOURCE_NAME);
-        DependentHandles handles = new DependentHandles();
+        SqlClientResources resources = new SqlClientResources();
         try {
             DataSource dataSource = context.getInjectedReference(new TypeLiteral<InjectableInstance<DataSource>>() {
             }, AgroalDataSourceUtil.qualifier(name)).get();
@@ -58,14 +59,17 @@ public final class SqlClientCreators {
                     context.getInjectedReference(JimmerRuntimeConfig.class),
                     context.getInjectedReference(JimmerBuildTimeConfig.class),
                     context.getInjectedReference(QuarkusEventDispatcher.class));
-            SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), name, handles::track);
+            SqlClientBeans beans = new SqlClientBeans(Arc.requireContainer(), name, resources::track);
             JSqlClientImplementor javaClient = factory.createManagedSqlClient(dataSource, beans, kotlin);
             T client = adapt.apply(javaClient);
-            SqlClientCleanups.register(javaClient, handles::close);
+            SqlClientCleanups.register(javaClient, resources::close);
+            if (javaClient.getCacheOperator() instanceof ManagedTransactionCacheOperator operator) {
+                operator.clientCreated();
+            }
             return client;
         } catch (RuntimeException | Error failure) {
             try {
-                handles.close();
+                resources.close();
             } catch (RuntimeException | Error cleanupFailure) {
                 if (cleanupFailure != failure) {
                     failure.addSuppressed(cleanupFailure);
@@ -82,7 +86,7 @@ public final class SqlClientCreators {
         }
     }
 
-    private static final class DependentHandles {
+    private static final class SqlClientResources {
 
         private final ReentrantLock lock = new ReentrantLock();
         private Deque<Runnable> stack = new ArrayDeque<>();

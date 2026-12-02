@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.event.Observes;
@@ -25,6 +26,7 @@ import org.jboss.logging.Logger;
 
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.All;
+import io.quarkus.arc.Arc;
 import io.quarkus.arc.InstanceHandle;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 
@@ -101,17 +103,26 @@ public class TransactionCacheOperatorFlusher {
     private void flush(Set<String> dataSourceNames) {
         Throwable failure = null;
         for (InstanceHandle<TransactionCacheOperator> handle : operatorHandles) {
-            if (!handle.getBean().isActive()) {
+            var bean = handle.getBean();
+            if (!bean.isActive()) {
                 continue;
             }
-            if (dataSourceNames != null && handle.getBean().getQualifiers().stream()
+            if (dataSourceNames != null && bean.getQualifiers().stream()
                     .noneMatch(qualifier -> qualifier instanceof DataSource source && dataSourceNames.contains(source.value())
                             || qualifier instanceof Default
                                     && dataSourceNames.contains(DataSourceUtil.DEFAULT_DATASOURCE_NAME))) {
                 continue;
             }
             try {
-                flushOperator(handle);
+                if (ManagedTransactionCacheOperator.isDefaultOperator(bean)) {
+                    // @All handles cache their first result. Look up the current singleton without creating it.
+                    var current = Arc.requireContainer().getActiveContext(bean.getScope()).get(bean);
+                    if (current instanceof ManagedTransactionCacheOperator operator && operator.isReady()) {
+                        flushOperator(() -> operator);
+                    }
+                } else {
+                    flushOperator(handle::get);
+                }
             } catch (RuntimeException | Error ex) {
                 if (failure == null) {
                     failure = ex;
@@ -129,9 +140,12 @@ public class TransactionCacheOperatorFlusher {
     }
 
     @Transactional(Transactional.TxType.REQUIRES_NEW)
-    void flushOperator(InstanceHandle<TransactionCacheOperator> handle) {
+    void flushOperator(Supplier<TransactionCacheOperator> supplier) {
         // ArC intercepts self-invocation. Each datasource needs its own transaction, including scheduled retries.
-        handle.get().flush();
+        var operator = supplier.get();
+        if (operator != null) {
+            operator.flush();
+        }
     }
 
     private final class PendingFlush implements Synchronization {

@@ -6,7 +6,7 @@ import java.util.Map;
 
 import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 
-/** Keeps each managed client's dependent beans alive until ArC destroys that client. */
+/** Releases each managed client's resources when ArC destroys the client. */
 public final class SqlClientCleanups {
 
     private static final Map<JSqlClientImplementor, Runnable> CLIENT_CLEANUPS = Collections
