@@ -1,9 +1,7 @@
-drop table public.user_role if exists;
-
 create table public.user_role (
     id varchar(64) not null,
-    user_id varchar(64) null,
-    role_id varchar(64) null,
+    user_id varchar(64) not null,
+    role_id varchar(64) not null,
     delete_flag bool not null default false,
     auth_user varchar(64) null,
     constraint user_role_pkey primary key (id)
