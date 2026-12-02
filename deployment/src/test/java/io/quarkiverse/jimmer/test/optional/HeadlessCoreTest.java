@@ -2,7 +2,6 @@ package io.quarkiverse.jimmer.test.optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -104,9 +103,10 @@ class HeadlessCoreTest {
         }
         var diagnostics = new JimmerDevUIService(buildConfig, runtimeConfig);
         assertEquals("java", diagnostics.getClients().get("language"));
-        var beforeInitialization = diagnostics.getClient("<default>");
-        assertEquals("uninitialized", beforeInitialization.get("state"));
-        assertNull(beforeInitialization.get("actual"));
+        var snapshot = diagnostics.getClient("<default>");
+        assertEquals("initialized", snapshot.get("state"));
+        Map<?, ?> actual = assertInstanceOf(Map.class, snapshot.get("actual"));
+        assertEquals(H2Dialect.class.getName(), actual.get("dialect"));
 
         JSqlClientImplementor sqlClient = (JSqlClientImplementor) client;
         assertTrue(sqlClient.getDialect() instanceof H2Dialect);
@@ -128,11 +128,6 @@ class HeadlessCoreTest {
         assertTrue(books.findByIdGreaterThan(0L, new NameSpecification("Missing")).isEmpty());
         assertSame(client, Jimmer.getJSqlClient("<default>"));
         assertEquals("Headless", SqlClients.java(Arc.container()).findById(CdiBook.class, 1L).name());
-
-        var afterInitialization = diagnostics.getClient("<default>");
-        assertEquals("initialized", afterInitialization.get("state"));
-        Map<?, ?> actual = assertInstanceOf(Map.class, afterInitialization.get("actual"));
-        assertEquals(H2Dialect.class.getName(), actual.get("dialect"));
     }
 
     @Test

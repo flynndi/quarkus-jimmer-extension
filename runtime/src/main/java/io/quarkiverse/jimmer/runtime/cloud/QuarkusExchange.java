@@ -10,8 +10,11 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-import jakarta.annotation.PreDestroy;
+import jakarta.annotation.Priority;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.AutoClose;
+import jakarta.enterprise.inject.Reserve;
+import jakarta.enterprise.inject.Typed;
 
 import org.babyfish.jimmer.impl.util.Classes;
 import org.babyfish.jimmer.meta.ImmutableProp;
@@ -21,15 +24,17 @@ import org.babyfish.jimmer.sql.fetcher.Fetcher;
 import org.babyfish.jimmer.sql.runtime.MicroServiceExchange;
 import org.jboss.logging.Logger;
 
-import io.quarkus.arc.DefaultBean;
 import io.quarkus.rest.client.reactive.QuarkusRestClientBuilder;
 import io.quarkus.restclient.config.RestClientsConfig;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.type.TypeFactory;
 
 @ApplicationScoped
-@DefaultBean
-public class QuarkusExchange implements MicroServiceExchange {
+@Reserve
+@Priority(0)
+@AutoClose
+@Typed({ QuarkusExchange.class, MicroServiceExchange.class })
+public class QuarkusExchange implements MicroServiceExchange, AutoCloseable {
 
     private static final Logger LOG = Logger.getLogger(QuarkusExchange.class);
 
@@ -116,8 +121,8 @@ public class QuarkusExchange implements MicroServiceExchange {
         }
     }
 
-    @PreDestroy
-    void destroy() {
+    @Override
+    public void close() {
         lifecycleLock.writeLock().lock();
         try {
             closed = true;

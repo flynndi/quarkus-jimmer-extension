@@ -234,6 +234,14 @@ class MicroServiceHandlersTest {
             counters.mappersDisposed.incrementAndGet();
         }
 
+        // The SQL client initializes before any request. The exporter still resolves the request-scoped mapper above.
+        @Produces
+        @Singleton
+        @io.quarkus.agroal.DataSource("<default>")
+        JsonMapper sqlClientMapper() {
+            return JsonMapper.shared();
+        }
+
         @Produces
         @Singleton
         @io.quarkus.agroal.DataSource("unrelated")

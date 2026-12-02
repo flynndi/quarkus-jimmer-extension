@@ -8,14 +8,12 @@ import java.util.Map;
 import jakarta.inject.Inject;
 
 import org.babyfish.jimmer.sql.dialect.H2Dialect;
-import org.babyfish.jimmer.sql.kt.KSqlClient;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.devui.JimmerDevUIService;
-import io.quarkus.agroal.DataSource;
 import io.quarkus.test.QuarkusExtensionTest;
 
 class JimmerKotlinDiagnosticsTest {
@@ -32,21 +30,15 @@ class JimmerKotlinDiagnosticsTest {
     JimmerBuildTimeConfig buildConfig;
     @Inject
     JimmerRuntimeConfig runtimeConfig;
-    @Inject
-    @DataSource("books")
-    KSqlClient client;
 
     @Test
     @SuppressWarnings("unchecked")
-    void inspectsNamedKotlinClientsWithoutCreatingThemOrInventingADefaultClient() {
+    void reportsTheStartedNamedKotlinClientInANamedOnlyApplication() {
         var diagnostics = new JimmerDevUIService(buildConfig, runtimeConfig);
         var summary = diagnostics.getClients();
         assertEquals("kotlin", summary.get("language"));
         List<Map<String, Object>> clients = (List<Map<String, Object>>) summary.get("clients");
         assertEquals(List.of("books"), clients.stream().map(row -> row.get("name")).toList());
-        assertEquals("uninitialized", diagnostics.getClient("books").get("state"));
-        assertNull(diagnostics.getClient("books").get("actual"));
-        client.getJavaClient().getCaches();
         var snapshot = diagnostics.getClient("books");
         assertEquals("initialized", snapshot.get("state"));
         var actual = (Map<String, Object>) snapshot.get("actual");

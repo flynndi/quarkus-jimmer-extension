@@ -66,7 +66,7 @@ import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Constructs Jimmer SQL clients for both synthetic CDI beans and programmatic {@link SqlClients} entry points.
+ * Constructs Jimmer SQL clients for the managed CDI beans and programmatic {@code SqlClients} entry points.
  */
 final class QuarkusSqlClientFactory {
 
@@ -246,7 +246,7 @@ final class QuarkusSqlClientFactory {
                 : beans.resolve(CacheOperator.class, named);
     }
 
-    private static void configureConnectionAndDialect(
+    private void configureConnectionAndDialect(
             JSqlClient.Builder builder,
             SqlClientBeans beans,
             @Nullable DataSource explicitDataSource,
@@ -276,8 +276,9 @@ final class QuarkusSqlClientFactory {
             }
             if (dialect == null) {
                 DialectDetector detector = beans.optional(DialectDetector.class);
-                if (detector == null && usesManagedDataSource) {
-                    dialect = DialectResolver.forDataSource(beans.dataSourceName());
+                if (detector == null && usesManagedDataSource && buildTimeConfig.enabled()) {
+                    dialect = beans.required(DialectResolver.class, Default.Literal.INSTANCE)
+                            .forDataSource(beans.dataSourceName());
                 }
                 if (dialect == null) {
                     if (detector == null) {

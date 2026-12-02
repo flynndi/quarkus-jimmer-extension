@@ -54,13 +54,13 @@ class CdiKotlinSqlClientLifecycleTest {
     Probe probe;
 
     @Test
-    void kotlinClientUsesTheSameArcLifecycleAndRegistersTheEventBridgeOnce() {
+    void kotlinClientInitializesAtStartupAndRegistersTheEventBridgeOnce() {
         assertInstanceOf(ClientProxy.class, client);
         assertSame(client, Jimmer.getDefaultKSqlClient());
         assertSame(client, Jimmer.getKSqlClient(DataSourceUtil.DEFAULT_DATASOURCE_NAME));
         assertSame(client, Arc.container().select(KSqlClient.class).get());
-        assertEquals(0, probe.customizations);
-        assertEquals(0, probe.initializations);
+        assertEquals(1, probe.customizations);
+        assertEquals(1, probe.initializations);
 
         JSqlClientImplementor javaClient = client.getJavaClient();
         assertEquals(29, javaClient.getDefaultBatchSize());

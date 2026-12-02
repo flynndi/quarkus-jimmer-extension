@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 import jakarta.inject.Singleton;
 
 import org.babyfish.jimmer.sql.JSqlClient;
-import org.babyfish.jimmer.sql.runtime.Customizer;
+import org.babyfish.jimmer.sql.dialect.H2Dialect;
 import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -39,7 +39,7 @@ public class JimmerDevModeTest {
     @RegisterExtension
     static final QuarkusDevModeTest devModeTest = new QuarkusDevModeTest()
             .withApplicationRoot(archive -> archive.addPackage(CdiBook.class.getPackage())
-                    .addClasses(Books.class, NoClientInitialization.class)
+                    .addClass(Books.class)
                     .addAsResource(new StringAsset(CdiBook.class.getName() + "\n"), "META-INF/jimmer/entities")
                     .addAsResource(new StringAsset("""
                             quarkus.datasource.devservices.enabled=false
@@ -54,7 +54,7 @@ public class JimmerDevModeTest {
                             """), "application.properties"));
 
     @Test
-    void servesTheDeclaredModelWithoutCreatingASqlClient() throws Exception {
+    void servesTheDeclaredModelAndRedactsConnectionDetails() throws Exception {
         String html = get("/q/dev-ui/");
         var matcher = Pattern.compile("<script type=\"importmap\">(.*?)</script>", Pattern.DOTALL).matcher(html);
         assertTrue(matcher.find(), "Quarkus Dev UI must supply its import map");
@@ -85,7 +85,7 @@ public class JimmerDevModeTest {
     }
 
     @Test
-    void runtimeJsonRpcInspectsClientStateWithoutInitializingIt() throws Exception {
+    void runtimeJsonRpcReportsTheStartedClientAndTheInactiveDatasource() throws Exception {
         String source = get("/q/dev-ui/quarkus-jimmer/qwc-jimmer-runtime.js");
         assertTrue(source.contains("JsonRpc"));
         JsonNode clients = rpc("getClients", Map.of());
@@ -93,16 +93,17 @@ public class JimmerDevModeTest {
         assertEquals("5s", clients.at("/cacheRetry/interval").asString());
         assertTrue(clients.at("/cacheRetry/intervalEnabled").asBoolean());
         assertTrue(clients.at("/cacheRetry/schedulerEnabled").asBoolean());
-        assertEquals("uninitialized", clients.at("/clients/0/state").asString());
+        assertEquals("initialized", clients.at("/clients/0/state").asString());
         assertEquals("inactive", clients.at("/clients/1/state").asString());
         JsonNode client = rpc("getClient", Map.of("name", "<default>"));
-        assertEquals("uninitialized", client.path("state").asString());
-        // Quarkus's JSON-RPC mapper omits null map values.
-        assertFalse(client.hasNonNull("actual"), client::toPrettyString);
+        assertEquals("initialized", client.path("state").asString());
+        assertEquals(H2Dialect.class.getName(), client.at("/actual/dialect").asString());
         assertEquals("BINLOG_ONLY", client.at("/configured/triggerType").asString());
         assertFalse(client.toString().contains("jdbc:h2"));
         assertFalse(client.toString().contains("dev-ui-must-not-export-this"));
-        assertEquals("uninitialized", rpc("getClients", Map.of()).at("/clients/0/state").asString());
+        JsonNode inactive = rpc("getClient", Map.of("name", "disabled"));
+        assertEquals("inactive", inactive.path("state").asString());
+        assertFalse(inactive.hasNonNull("actual"), inactive::toPrettyString);
     }
 
     private JsonNode rpc(String method, Map<String, Object> params) throws Exception {
@@ -151,14 +152,6 @@ public class JimmerDevModeTest {
     public static class Books extends AbstractJavaRepository<CdiBook, Long> {
         public Books(JSqlClient sql) {
             super(sql);
-        }
-    }
-
-    @Singleton
-    public static class NoClientInitialization implements Customizer {
-        @Override
-        public void customize(JSqlClient.Builder builder) {
-            throw new AssertionError("Browsing Dev UI must not initialize the SQL client");
         }
     }
 }

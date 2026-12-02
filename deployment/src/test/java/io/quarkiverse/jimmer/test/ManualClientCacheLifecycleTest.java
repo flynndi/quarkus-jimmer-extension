@@ -76,7 +76,7 @@ class ManualClientCacheLifecycleTest {
         JSqlClient manualKotlin = SqlClients.kotlin(Arc.container()).getJavaClient();
         assertNull(((JSqlClientImplementor) manualJava).getCacheOperator());
         assertNull(((JSqlClientImplementor) manualKotlin).getCacheOperator());
-        assertEquals(0, probe.operatorCreations);
+        assertEquals(1, probe.operatorCreations, "Only the managed client creates a transaction cache operator");
 
         int committed = 0;
         for (JSqlClient client : List.of(manualJava, manualKotlin)) {

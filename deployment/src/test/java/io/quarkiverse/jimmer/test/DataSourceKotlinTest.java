@@ -18,6 +18,7 @@ import org.babyfish.jimmer.sql.runtime.JSqlClientImplementor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 
+import io.agroal.api.AgroalDataSource;
 import io.quarkiverse.jimmer.runtime.cache.impl.TransactionCacheOperatorFlusher;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.arc.Arc;
@@ -39,6 +40,8 @@ class DataSourceKotlinTest {
             .overrideConfigKey("quarkus.jimmer.books.trigger-type", "TRANSACTION_ONLY")
             .overrideConfigKey("quarkus.datasource.disabled.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.disabled.active", "false")
+            .overrideConfigKey("quarkus.jimmer.disabled.active", "true")
+            .overrideConfigKey("quarkus.jimmer.disabled.default-batch-size", "0")
             .overrideConfigKey("quarkus.jimmer.disabled.trigger-type", "TRANSACTION_ONLY");
 
     @Inject
@@ -54,11 +57,10 @@ class DataSourceKotlinTest {
     KSqlClient disabled;
 
     @Test
-    void flushingFirstInitializesTheKotlinClientAndBindsItsOperatorOnce() {
+    void startsTheActiveKotlinClientAndBindsItsOperatorOnce() {
         assertInstanceOf(ClientProxy.class, client);
-        assertEquals(0, probe.initializations);
+        assertEquals(1, probe.initializations);
         var operator = Arc.container().select(TransactionCacheOperator.class, new DataSource.DataSourceLiteral("books")).get();
-        assertEquals(0, probe.initializations);
         operator.flush();
         assertEquals(1, probe.initializations);
 
@@ -74,13 +76,21 @@ class DataSourceKotlinTest {
             }
         });
         assertTrue(tableExists);
-        for (Class<?> type : new Class<?>[] { KSqlClient.class, TransactionCacheOperator.class }) {
-            assertFalse(Arc.container().select(type, new DataSource.DataSourceLiteral("disabled"))
-                    .getHandle().getBean().isActive());
-        }
         operator.flush();
         Arc.container().instance(TransactionCacheOperatorFlusher.class).get().retry();
         assertEquals(1, probe.initializations);
+    }
+
+    @Test
+    void enablingJimmerInheritsTheInactiveDataSourceReason() {
+        var qualifier = new DataSource.DataSourceLiteral("disabled");
+        var dataSource = Arc.container().select(AgroalDataSource.class, qualifier).getHandle().getBean().checkActive();
+        assertFalse(dataSource.value());
+        for (Class<?> type : new Class<?>[] { KSqlClient.class, TransactionCacheOperator.class }) {
+            var activation = Arc.container().select(type, qualifier).getHandle().getBean().checkActive();
+            assertFalse(activation.value());
+            assertEquals(dataSource.inactiveReason(), activation.inactiveReason());
+        }
         assertThrows(InactiveBeanException.class, () -> disabled.getJavaClient());
     }
 

@@ -33,9 +33,9 @@ import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerOpenApiConfig;
 import io.quarkiverse.jimmer.runtime.client.Metadatas;
 import io.quarkiverse.jimmer.runtime.client.openapi.OpenApiDocumentGenerator;
-import io.quarkiverse.jimmer.runtime.client.openapi.OpenApiRecorder;
+import io.quarkiverse.jimmer.runtime.client.openapi.OpenApiHandler;
 import io.quarkiverse.jimmer.runtime.client.ts.TypeScriptGenerator;
-import io.quarkiverse.jimmer.runtime.client.ts.TypeScriptRecorder;
+import io.quarkiverse.jimmer.runtime.client.ts.TypeScriptHandler;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.smallrye.config.SmallRyeConfigBuilder;
 
@@ -48,11 +48,11 @@ class ClientResourceHandlersTest {
     void generatedDocumentsUseExplicitConfigWithoutLookingUpCdi() throws IOException {
         withMetadata(() -> {
             HttpTestResponse openApi = new HttpTestResponse();
-            new OpenApiRecorder().getHandler(config()).handle(openApi.context(Map.of()));
+            new OpenApiHandler(config()).handle(openApi.context(Map.of()));
             assertTrue(openApi.body.toString().contains("Recorded HTTP API"));
             assertEquals(Constant.APPLICATION_YML, openApi.headers.get("content-type"));
             HttpTestResponse ts = new HttpTestResponse();
-            new TypeScriptRecorder().getHandler(config()).handle(ts.context(Map.of()));
+            new TypeScriptHandler(config()).handle(ts.context(Map.of()));
             assertNotNull(ts.body);
             assertEquals(Constant.APPLICATION_ZIP, ts.headers.get("content-type"));
         });
@@ -265,9 +265,9 @@ class ClientResourceHandlersTest {
                         assertFalse(constructed.get(), "HTTP requests must not access the fixed build-time configuration");
                         return method.invoke(original, arguments);
                     });
-            var openApi = new OpenApiRecorder().getHandler(setupOnly);
+            var openApi = new OpenApiHandler(setupOnly);
             constructed.set(true);
-            var typeScript = new TypeScriptRecorder().getHandler(config());
+            var typeScript = new TypeScriptHandler(config());
             for (String group : new String[] { "public", "admin" }) {
                 HttpTestResponse yaml = new HttpTestResponse();
                 openApi.handle(yaml.context(Map.of("groups", group)));

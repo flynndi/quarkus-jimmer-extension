@@ -4,15 +4,15 @@ import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.core.MediaType;
 
+import io.quarkiverse.jimmer.runtime.client.JimmerRouteHandler;
 import io.quarkus.arc.WithCaching;
-import io.vertx.core.Handler;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpServerResponse;
-import io.vertx.ext.web.RoutingContext;
+import io.vertx.ext.web.Route;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
-public abstract class AbstractMicroServiceExporterHandler implements Handler<RoutingContext> {
+public abstract class AbstractMicroServiceExporterHandler implements JimmerRouteHandler {
 
     @Inject
     MicroServiceExporterClient sqlClient;
@@ -20,6 +20,11 @@ public abstract class AbstractMicroServiceExporterHandler implements Handler<Rou
     @Inject
     @WithCaching
     Instance<JsonMapper> jsonMappers;
+
+    @Override
+    public void accept(Route route) {
+        route.produces(MediaType.APPLICATION_JSON);
+    }
 
     protected void doHandle(HttpServerResponse response, JsonMapper jsonMapper, Object result) {
         try {

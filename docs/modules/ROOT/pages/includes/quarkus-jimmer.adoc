@@ -1201,7 +1201,7 @@ endif::add-copy-button-to-config-props[]
 
 [.description]
 --
-Whether the Jimmer SQL client for this datasource is active at runtime. Set to `false` to deactivate the client independently of its JDBC datasource.
+Whether Jimmer may start its managed SQL client and transaction cache operator for this datasource. Set to `false` to disable both while keeping JDBC available. An inactive JDBC datasource always deactivates its Jimmer beans.
 
 
 ifdef::add-copy-button-to-env-var[]
@@ -1212,7 +1212,7 @@ Environment variable: `+++QUARKUS_JIMMER_ACTIVE+++`
 endif::add-copy-button-to-env-var[]
 --
 |boolean
-|`+++`true` for an active JDBC datasource, `false` otherwise+++`
+|`+++true+++`
 
 a| [[quarkus-jimmer_quarkus-jimmer-show-sql]] [.property-path]##link:#quarkus-jimmer_quarkus-jimmer-show-sql[`+++quarkus.jimmer.show-sql+++`]##
 ifdef::add-copy-button-to-config-props[]

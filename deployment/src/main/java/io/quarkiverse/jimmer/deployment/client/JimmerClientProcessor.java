@@ -19,16 +19,17 @@ import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Jackson2Present;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
 import io.quarkiverse.jimmer.runtime.cfg.JimmerConfigValidator;
-import io.quarkiverse.jimmer.runtime.client.openapi.OpenApiRecorder;
-import io.quarkiverse.jimmer.runtime.client.ts.TypeScriptRecorder;
+import io.quarkiverse.jimmer.runtime.client.JimmerRouteHandler;
+import io.quarkiverse.jimmer.runtime.client.openapi.OpenApiHandler;
+import io.quarkiverse.jimmer.runtime.client.ts.TypeScriptHandler;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.deployment.Capabilities;
 import io.quarkus.deployment.Capability;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.BytecodeTransformerBuildItem;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.GeneratedResourceBuildItem;
@@ -71,10 +72,8 @@ final class JimmerClientProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
     void registerRoutes(JimmerBuildTimeConfig config, JimmerClientAvailabilityBuildItem availability,
-            LaunchModeBuildItem launchMode,
-            TypeScriptRecorder ts, OpenApiRecorder openapi,
+            LaunchModeBuildItem launchMode, ServiceRegistrar serviceRegistrar,
             BuildProducer<RouteBuildItem> routes, BuildProducer<JimmerClientEndpointBuildItem> registries) {
         if (!config.enabled()) {
             return;
@@ -105,16 +104,24 @@ final class JimmerClientProcessor {
                     + "or remove these paths", keys);
         }
         client.ts().path().ifPresent(path -> {
-            routes.produce(RouteBuildItem.newManagementRoute(path).withRouteCustomizer(ts.route())
-                    .withRoutePathConfigKey("quarkus.jimmer.client.ts.path").withRequestHandler(ts.getHandler(config))
-                    .asBlockingRoute().build());
+            String name = TypeScriptHandler.class.getName();
+            serviceRegistrar.forService(JimmerRouteHandler.class, name).atPhase(Phase.STATIC_INIT)
+                    .onStart(ctx -> new TypeScriptHandler(config));
+            var handler = serviceRegistrar.getRecorderProxy(JimmerRouteHandler.class, name);
+            routes.produce(RouteBuildItem.newManagementRoute(path).withOrder(1).withRouteCustomizer(handler)
+                    .withRoutePathConfigKey("quarkus.jimmer.client.ts.path").withRequestHandler(handler).asBlockingRoute()
+                    .build());
             registries.produce(
                     new JimmerClientEndpointBuildItem("TypeScriptResource", JimmerHttpPaths.managementUrl(path, launchMode)));
         });
         client.openapi().path().ifPresent(path -> {
-            routes.produce(RouteBuildItem.newManagementRoute(path).withRouteCustomizer(openapi.route())
-                    .withRoutePathConfigKey("quarkus.jimmer.client.openapi.path")
-                    .withRequestHandler(openapi.getHandler(config)).asBlockingRoute().build());
+            String name = OpenApiHandler.class.getName();
+            serviceRegistrar.forService(JimmerRouteHandler.class, name).atPhase(Phase.STATIC_INIT)
+                    .onStart(ctx -> new OpenApiHandler(config));
+            var handler = serviceRegistrar.getRecorderProxy(JimmerRouteHandler.class, name);
+            routes.produce(RouteBuildItem.newManagementRoute(path).withOrder(1).withRouteCustomizer(handler)
+                    .withRoutePathConfigKey("quarkus.jimmer.client.openapi.path").withRequestHandler(handler).asBlockingRoute()
+                    .build());
             registries.produce(
                     new JimmerClientEndpointBuildItem("OpenApiResource", JimmerHttpPaths.managementUrl(path, launchMode)));
         });

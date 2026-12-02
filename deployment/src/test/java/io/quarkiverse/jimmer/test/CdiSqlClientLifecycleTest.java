@@ -3,6 +3,9 @@ package io.quarkiverse.jimmer.test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import java.util.Collection;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 
 import jakarta.annotation.PreDestroy;
@@ -60,7 +63,9 @@ class CdiSqlClientLifecycleTest {
             .overrideConfigKey("quarkus.datasource.books.db-kind", "h2")
             .overrideConfigKey("quarkus.datasource.books.jdbc.url", "jdbc:h2:mem:cdi-books-lifecycle")
             .overrideConfigKey("quarkus.jimmer.books.trigger-type", "BINLOG_ONLY")
-            .overrideConfigKey("quarkus.jimmer.trigger-type", "BINLOG_ONLY");
+            .overrideConfigKey("quarkus.jimmer.trigger-type", "BINLOG_ONLY")
+            .setAllowTestClassOutsideDeployment(true)
+            .setAfterUndeployListener(() -> assertEquals(1, SqlClientShutdownProbe.BOOKS_BUILDER_DISPOSALS.getAndSet(0)));
 
     @Inject
     JSqlClient client;
@@ -69,17 +74,17 @@ class CdiSqlClientLifecycleTest {
     Probe probe;
 
     @Test
-    void arcOwnsLazyCreationAndAllManagedEntrypointsShareTheSameProxy() {
+    void activeClientsInitializeAtStartupAndAllManagedEntrypointsShareTheSameProxy() {
         assertInstanceOf(ClientProxy.class, client);
         assertInstanceOf(JSqlClientImplementor.class, client);
         assertSame(client, Jimmer.getDefaultJSqlClient());
         assertSame(client, Jimmer.getJSqlClient(DataSourceUtil.DEFAULT_DATASOURCE_NAME));
         assertSame(client, Arc.container().select(JSqlClient.class).get());
         assertSame(client, Arc.container().select(JSqlClientImplementor.class).get());
-        assertEquals(0, probe.customizations);
-        assertEquals(0, probe.initializations);
-        assertEquals(0, probe.filterConstructions);
-        assertEquals(0, probe.cacheOperatorCreations);
+        assertEquals(2, probe.customizations.get());
+        assertEquals(2, probe.initializedClients.size());
+        assertEquals(2, probe.filterConstructions.get());
+        assertEquals(1, probe.cacheOperatorCreations);
 
         client.getCaches();
         assertEquals(23, ((JSqlClientImplementor) client).getDefaultBatchSize());
@@ -87,19 +92,16 @@ class CdiSqlClientLifecycleTest {
         assertSame(client, probe.filterClient);
         assertSame(client, probe.customizerClient);
         assertSame(client, probe.initializerClient);
-        assertSame(ClientProxy.unwrap(client), probe.initializedClient);
-        assertEquals(1, probe.filterConstructions);
-        assertEquals(1, probe.customizations);
-        assertEquals(1, probe.initializations);
+        assertTrue(probe.initializedClients.contains(ClientProxy.unwrap(client)));
         assertEquals(1, probe.cacheOperatorCreations);
         assertSame(probe.cacheOperator, ((JSqlClientImplementor) client).getCacheOperator());
-        assertSame(probe.initializedClient, probe.cacheOperator.initializedClient);
+        assertSame(ClientProxy.unwrap(client), probe.cacheOperator.initializedClient);
 
         client.getCaches();
         Arc.container().select(JSqlClient.class).get().getTriggers();
         Jimmer.getDefaultJSqlClient().getFilters();
-        assertEquals(1, probe.customizations);
-        assertEquals(1, probe.initializations);
+        assertEquals(2, probe.customizations.get());
+        assertEquals(2, probe.initializedClients.size());
         assertEquals(1, probe.cacheOperatorCreations);
 
         CdiBook book = CdiBookDraft.$.produce(draft -> draft.setId(1L).setName("Alpha"));
@@ -110,19 +112,16 @@ class CdiSqlClientLifecycleTest {
 
         var named = Arc.container().instance(JSqlClient.class, new DataSource.DataSourceLiteral("books"));
         var namedClient = ClientProxy.unwrap(named.get());
-        assertEquals(2, probe.filterConstructions);
+        assertTrue(probe.initializedClients.contains(namedClient));
         assertEquals(0, probe.filterDestructions);
         assertEquals(0, probe.cacheOperatorDisposals);
         Arc.container().instance(JSqlClient.class).destroy();
         assertEquals(1, probe.filterDestructions);
         assertEquals(1, probe.cacheOperatorDisposals);
         assertSame(namedClient, ClientProxy.unwrap(named.get()));
-        assertEquals(0, probe.builderDisposals);
-        named.destroy();
-        assertEquals(2, probe.filterDestructions);
-        assertEquals(1, probe.cacheOperatorDisposals);
+        // The named client stays alive until the application shuts down.
+        assertEquals(0, SqlClientShutdownProbe.BOOKS_BUILDER_DISPOSALS.get());
         assertEquals(0, probe.sharedCustomizerDestructions);
-        assertEquals(1, probe.builderDisposals);
         assertEquals(0, probe.sharedBuilderDestructions);
         assertTrue(Arc.container().beanManager().getBeans(UnusedDependentBean.class).isEmpty());
     }
@@ -133,21 +132,19 @@ class CdiSqlClientLifecycleTest {
 
     @Singleton
     public static class Probe {
-        int filterConstructions;
+        final AtomicInteger filterConstructions = new AtomicInteger();
         int filterDestructions;
         int sharedCustomizerDestructions;
-        int customizations;
-        int initializations;
+        final AtomicInteger customizations = new AtomicInteger();
+        final Set<JSqlClient> initializedClients = ConcurrentHashMap.newKeySet();
         int events;
         int cacheOperatorCreations;
         int cacheOperatorDisposals;
-        int builderDisposals;
         int sharedBuilderDestructions;
         TrackingCacheOperator cacheOperator;
         JSqlClient filterClient;
         JSqlClient customizerClient;
         JSqlClient initializerClient;
-        JSqlClient initializedClient;
         EntityEvent<?> lastEvent;
 
         @Produces
@@ -172,7 +169,7 @@ class CdiSqlClientLifecycleTest {
 
         void disposeBuilder(@Disposes @DataSource("books") Consumer<JSqlClient.Builder> builder) {
             assertInstanceOf(ClientProxy.class, builder);
-            builderDisposals++;
+            SqlClientShutdownProbe.BOOKS_BUILDER_DISPOSALS.incrementAndGet();
         }
 
         void onEntityChange(@Observes EntityEvent<?> event) {
@@ -203,7 +200,7 @@ class CdiSqlClientLifecycleTest {
 
         public ClientDependentFilter(JSqlClient client, Probe probe) {
             this.probe = probe;
-            probe.filterConstructions++;
+            probe.filterConstructions.incrementAndGet();
             probe.filterClient = client;
         }
 
@@ -228,7 +225,7 @@ class CdiSqlClientLifecycleTest {
 
         @Override
         public void customize(JSqlClient.Builder builder) {
-            probe.customizations++;
+            probe.customizations.incrementAndGet();
             builder.setDefaultBatchSize(23);
         }
 
@@ -251,8 +248,7 @@ class CdiSqlClientLifecycleTest {
         public void initialize(JSqlClient sqlClient) {
             // Initializers use the provided, constructed client; invoking the injected proxy here would re-enter creation.
             assertEquals(23, ((JSqlClientImplementor) sqlClient).getDefaultBatchSize());
-            probe.initializedClient = sqlClient;
-            probe.initializations++;
+            assertTrue(probe.initializedClients.add(sqlClient));
         }
     }
 

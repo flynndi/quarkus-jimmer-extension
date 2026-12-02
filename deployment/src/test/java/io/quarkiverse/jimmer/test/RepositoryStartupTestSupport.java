@@ -16,6 +16,8 @@ public final class RepositoryStartupTestSupport {
     private RepositoryStartupTestSupport() {
     }
 
+    private static final String SCHEMA = "create table if not exists CDI_BOOK (ID bigint primary key, NAME varchar(100) not null)";
+
     public static QuarkusExtensionTest application(String language, Class<?>... beans) {
         return new QuarkusExtensionTest()
                 .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
@@ -30,22 +32,20 @@ public final class RepositoryStartupTestSupport {
                 .overrideConfigKey("quarkus.datasource.devservices.enabled", "false")
                 .overrideConfigKey("quarkus.redis.devservices.enabled", "false")
                 .overrideConfigKey("quarkus.datasource.db-kind", "h2")
+                .overrideConfigKey("quarkus.datasource.jdbc.new-connection-sql", SCHEMA)
                 .overrideConfigKey("quarkus.datasource.jdbc.url",
                         "jdbc:h2:mem:repository-startup-" + language + "-default;DB_CLOSE_DELAY=-1")
                 .overrideConfigKey("quarkus.datasource.books.db-kind", "h2")
+                .overrideConfigKey("quarkus.datasource.books.jdbc.new-connection-sql", SCHEMA)
                 .overrideConfigKey("quarkus.datasource.books.jdbc.url",
                         "jdbc:h2:mem:repository-startup-" + language + "-named;DB_CLOSE_DELAY=-1");
     }
 
-    public static void createSchema(DataSource dataSource, String bookName) throws SQLException {
+    public static void insertBook(DataSource dataSource, String bookName) throws SQLException {
         try (var connection = dataSource.getConnection();
-                var statement = connection.createStatement()) {
-            // No init script creates this table: repository construction must leave it to the startup observer.
-            statement.execute("create table CDI_BOOK (ID bigint primary key, NAME varchar(100) not null)");
-            try (var insert = connection.prepareStatement("insert into CDI_BOOK(ID, NAME) values (1, ?)")) {
-                insert.setString(1, bookName);
-                insert.executeUpdate();
-            }
+                var insert = connection.prepareStatement("insert into CDI_BOOK(ID, NAME) values (1, ?)")) {
+            insert.setString(1, bookName);
+            insert.executeUpdate();
         }
     }
 }

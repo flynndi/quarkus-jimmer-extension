@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -54,13 +53,6 @@ class CacheFactoryCdiProxyTest {
     @Test
     void interfaceTypedProducerReceivesFilterStateAndRetainsItsContextualReference() {
         ClientProxy proxy = assertInstanceOf(ClientProxy.class, factory);
-        CacheFactory adapted = QuarkusCacheFactory.adapt(factory);
-        assertNull(beans.factory, "Inspecting the proxy must not initialize an unselected factory");
-        SqlClients.java(Arc.container(), builder -> builder.addCustomizers(customized -> customized.setCacheFactory(
-                new CacheFactory() {
-                })));
-        assertNull(beans.factory, "A factory replaced by a customizer must remain uninitialized");
-
         client.getCaches();
         assertTrue(beans.factory.objectCacheCalls > 0);
         assertNotNull(beans.factory.filterState());
@@ -73,6 +65,12 @@ class CacheFactoryCdiProxyTest {
 
         RecordingCacheFactory original = beans.factory;
         Arc.container().getActiveContext(ApplicationScoped.class).destroy(proxy.arc_bean());
+        CacheFactory adapted = QuarkusCacheFactory.adapt(factory);
+        assertSame(original, beans.factory, "Inspecting the proxy must not recreate its target");
+        SqlClients.java(Arc.container(), builder -> builder.addCustomizers(customized -> customized.setCacheFactory(
+                new CacheFactory() {
+                })));
+        assertSame(original, beans.factory, "A factory replaced by a customizer must remain uninitialized");
 
         FilterState replacementState = type -> true;
         ((FilterStateAware) adapted).setFilterState(replacementState);

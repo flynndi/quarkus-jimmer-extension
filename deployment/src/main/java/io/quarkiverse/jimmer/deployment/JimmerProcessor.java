@@ -11,6 +11,7 @@ import java.util.function.Consumer;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Default;
 import jakarta.inject.Named;
+import jakarta.inject.Singleton;
 
 import org.babyfish.jimmer.sql.Entity;
 import org.babyfish.jimmer.sql.GeneratedValue;
@@ -40,31 +41,28 @@ import org.jboss.jandex.Type;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.Enabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.JavaEnabled;
 import io.quarkiverse.jimmer.deployment.cfg.JimmerBuildConditions.KotlinEnabled;
-import io.quarkiverse.jimmer.runtime.JimmerRecorder;
+import io.quarkiverse.jimmer.deployment.cfg.JimmerDataSourceActivation;
+import io.quarkiverse.jimmer.runtime.SqlClientCreators;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerBuildTimeConfig;
+import io.quarkiverse.jimmer.runtime.cfg.JimmerRuntimeConfig;
 import io.quarkiverse.jimmer.runtime.dialect.DialectResolver;
 import io.quarkiverse.jimmer.runtime.event.QuarkusEventDispatcher;
 import io.quarkiverse.jimmer.runtime.lifecycle.JSqlClientDestroyer;
 import io.quarkiverse.jimmer.runtime.lifecycle.KSqlClientDestroyer;
 import io.quarkiverse.jimmer.runtime.util.Constant;
 import io.quarkus.agroal.DataSource;
+import io.quarkus.agroal.runtime.AgroalDataSourceUtil;
 import io.quarkus.agroal.spi.JdbcDataSourceBuildItem;
-import io.quarkus.arc.InjectableInstance;
-import io.quarkus.arc.deployment.AdditionalBeanBuildItem;
-import io.quarkus.arc.deployment.AnnotationsTransformerBuildItem;
-import io.quarkus.arc.deployment.CustomScopeAnnotationsBuildItem;
-import io.quarkus.arc.deployment.IgnoreSplitPackageBuildItem;
-import io.quarkus.arc.deployment.SyntheticBeanBuildItem;
-import io.quarkus.arc.deployment.SyntheticBeansRuntimeInitBuildItem;
-import io.quarkus.arc.deployment.UnremovableBeanBuildItem;
+import io.quarkus.agroal.spi.JdbcDataSourceSchemaReadyBuildItem;
+import io.quarkus.arc.*;
+import io.quarkus.arc.deployment.*;
 import io.quarkus.bootstrap.classloading.QuarkusClassLoader;
+import io.quarkus.core.Phase;
+import io.quarkus.core.deployment.service.ServiceRegistrar;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 import io.quarkus.deployment.annotations.BuildProducer;
 import io.quarkus.deployment.annotations.BuildStep;
 import io.quarkus.deployment.annotations.BuildSteps;
-import io.quarkus.deployment.annotations.Consume;
-import io.quarkus.deployment.annotations.ExecutionTime;
-import io.quarkus.deployment.annotations.Produce;
-import io.quarkus.deployment.annotations.Record;
 import io.quarkus.deployment.builditem.CombinedIndexBuildItem;
 import io.quarkus.deployment.builditem.FeatureBuildItem;
 import io.quarkus.deployment.builditem.IndexDependencyBuildItem;
@@ -72,7 +70,6 @@ import io.quarkus.deployment.builditem.nativeimage.NativeImageResourceBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveClassConditionBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveFieldBuildItem;
 import io.quarkus.deployment.builditem.nativeimage.ReflectiveMethodBuildItem;
-import io.quarkus.deployment.logging.LoggingSetupBuildItem;
 
 @BuildSteps(onlyIf = Enabled.class)
 final class JimmerProcessor {
@@ -281,110 +278,126 @@ final class JimmerProcessor {
     }
 
     @BuildStep
-    @Record(ExecutionTime.STATIC_INIT)
-    void registerDataSourceDialects(JimmerRecorder recorder, List<JdbcDataSourceBuildItem> jdbcDataSourceBuildItems) {
+    SyntheticBeanBuildItem registerDataSourceDialects(ServiceRegistrar serviceRegistrar,
+            List<JdbcDataSourceBuildItem> dataSources) {
         Map<String, String> dbKinds = new LinkedHashMap<>();
         Map<String, String> dbVersions = new LinkedHashMap<>();
-        for (JdbcDataSourceBuildItem dataSource : jdbcDataSourceBuildItems) {
+        for (JdbcDataSourceBuildItem dataSource : dataSources) {
             if (dataSource.getDbKind() != null) {
                 dbKinds.put(dataSource.getName(), dataSource.getDbKind());
             }
             dataSource.getDbVersion().ifPresent(version -> dbVersions.put(dataSource.getName(), version));
         }
-        recorder.registerDataSourceDialects(dbKinds, dbVersions);
+        Map<String, String> kinds = Map.copyOf(dbKinds);
+        Map<String, String> versions = Map.copyOf(dbVersions);
+        serviceRegistrar.forService(DialectResolver.class)
+                .atPhase(Phase.STATIC_INIT)
+                .onStart(ctx -> new DialectResolver(kinds, versions));
+        return SyntheticBeanBuildItem.configure(DialectResolver.class)
+                .serviceValue(DialectResolver.class)
+                .scope(Singleton.class)
+                .unremovable()
+                .done();
     }
 
     @BuildStep(onlyIf = JavaEnabled.class)
-    @Produce(SyntheticBeansRuntimeInitBuildItem.class)
-    @Consume(LoggingSetupBuildItem.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void generateJSqlClientBeans(JimmerRecorder recorder,
-            BuildProducer<AdditionalBeanBuildItem> additionalBeans,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeanBuildItemBuildProducer,
-            List<JdbcDataSourceBuildItem> jdbcDataSourceBuildItems) {
-        if (jdbcDataSourceBuildItems.isEmpty()) {
-            return;
+    void generateJSqlClientBeans(BuildProducer<AdditionalBeanBuildItem> additionalBeans,
+            BuildProducer<SyntheticBeanBuildItem> syntheticBeans, List<JdbcDataSourceBuildItem> dataSources) {
+        if (!dataSources.isEmpty()) {
+            additionalBeans.produce(new AdditionalBeanBuildItem(JSqlClient.class, JSqlClientImplementor.class));
         }
-
-        additionalBeans.produce(new AdditionalBeanBuildItem(JSqlClient.class, JSqlClientImplementor.class));
-
-        for (JdbcDataSourceBuildItem jdbcDataSourceBuildItem : jdbcDataSourceBuildItems) {
-            String dataSourceName = jdbcDataSourceBuildItem.getName();
-
-            SyntheticBeanBuildItem.ExtendedBeanConfigurator configurator = SyntheticBeanBuildItem
-                    .configure(JSqlClientImplementor.class)
-                    // The ArC proxy must also implement the interface consumed by Jimmer's integration APIs.
+        for (JdbcDataSourceBuildItem dataSource : dataSources) {
+            // Repositories and Jimmer's microservice exporter expect the CDI proxy to implement JSqlClientImplementor.
+            var bean = SyntheticBeanBuildItem.configure(JSqlClientImplementor.class)
                     .addType(JSqlClient.class)
-                    .scope(ApplicationScoped.class)
-                    .setRuntimeInit()
-                    .unremovable()
-                    .addInjectionPoint(ClassType.create(QuarkusEventDispatcher.class))
-                    // Defer datasource access until ArC creates the active client instance.
-                    .addInjectionPoint(
-                            ParameterizedType.create(InjectableInstance.class, ClassType.create(javax.sql.DataSource.class)),
-                            DataSourceUtil.isDefault(dataSourceName)
-                                    ? AnnotationInstance.builder(Default.class).build()
-                                    : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
-                    .checkActive(recorder.checkActiveSupplier(dataSourceName))
-                    .createWith(recorder.jSqlClientFunction(dataSourceName))
+                    .creator(SqlClientCreators.Java.class)
                     .destroyer(JSqlClientDestroyer.class);
-
-            if (DataSourceUtil.isDefault(dataSourceName)) {
-                configurator.addQualifier(Default.class);
-                configurator.priority(10);
-            } else {
-                configurator.priority(5);
-
-                configurator.addQualifier().annotation(DataSource.class).addValue("value", dataSourceName).done();
-            }
-
-            syntheticBeanBuildItemBuildProducer.produce(configurator.done());
+            syntheticBeans.produce(sqlClientBean(bean, dataSource.getName()));
         }
     }
 
     @BuildStep(onlyIf = KotlinEnabled.class)
-    @Produce(SyntheticBeansRuntimeInitBuildItem.class)
-    @Consume(LoggingSetupBuildItem.class)
-    @Record(ExecutionTime.RUNTIME_INIT)
-    void generateKSqlClientBeans(JimmerRecorder recorder,
-            BuildProducer<AdditionalBeanBuildItem> additionalBeans,
-            BuildProducer<SyntheticBeanBuildItem> syntheticBeanBuildItemBuildProducer,
-            List<JdbcDataSourceBuildItem> jdbcDataSourceBuildItems) {
-        if (jdbcDataSourceBuildItems.isEmpty()) {
-            return;
+    void generateKSqlClientBeans(BuildProducer<AdditionalBeanBuildItem> additionalBeans,
+            BuildProducer<SyntheticBeanBuildItem> syntheticBeans, List<JdbcDataSourceBuildItem> dataSources) {
+        if (!dataSources.isEmpty()) {
+            additionalBeans.produce(new AdditionalBeanBuildItem(KSqlClient.class));
         }
-
-        additionalBeans.produce(new AdditionalBeanBuildItem(KSqlClient.class));
-
-        for (JdbcDataSourceBuildItem jdbcDataSourceBuildItem : jdbcDataSourceBuildItems) {
-            String dataSourceName = jdbcDataSourceBuildItem.getName();
-
-            SyntheticBeanBuildItem.ExtendedBeanConfigurator configurator = SyntheticBeanBuildItem
-                    .configure(KSqlClient.class)
-                    .scope(ApplicationScoped.class)
-                    .setRuntimeInit()
-                    .unremovable()
-                    .addInjectionPoint(ClassType.create(QuarkusEventDispatcher.class))
-                    // Defer datasource access until ArC creates the active client instance.
-                    .addInjectionPoint(
-                            ParameterizedType.create(InjectableInstance.class, ClassType.create(javax.sql.DataSource.class)),
-                            DataSourceUtil.isDefault(dataSourceName)
-                                    ? AnnotationInstance.builder(Default.class).build()
-                                    : AnnotationInstance.builder(DataSource.class).add("value", dataSourceName).build())
-                    .checkActive(recorder.checkActiveSupplier(dataSourceName))
-                    .createWith(recorder.kSqlClientFunction(dataSourceName))
+        for (JdbcDataSourceBuildItem dataSource : dataSources) {
+            var bean = SyntheticBeanBuildItem.configure(KSqlClient.class)
+                    .creator(SqlClientCreators.Kotlin.class)
                     .destroyer(KSqlClientDestroyer.class);
+            syntheticBeans.produce(sqlClientBean(bean, dataSource.getName()));
+        }
+    }
 
-            if (DataSourceUtil.isDefault(dataSourceName)) {
-                configurator.addQualifier(Default.class);
-                configurator.priority(10);
-            } else {
-                configurator.priority(5);
+    private static SyntheticBeanBuildItem sqlClientBean(SyntheticBeanBuildItem.ExtendedBeanConfigurator bean, String name) {
+        boolean isDefault = DataSourceUtil.isDefault(name);
+        bean.scope(ApplicationScoped.class)
+                .unremovable()
+                .param(SqlClientCreators.DATA_SOURCE_NAME, name)
+                .addInjectionPoint(ClassType.create(JimmerRuntimeConfig.class))
+                .addInjectionPoint(ClassType.create(JimmerBuildTimeConfig.class))
+                .addInjectionPoint(ClassType.create(QuarkusEventDispatcher.class))
+                .addInjectionPoint(
+                        ParameterizedType.create(InjectableInstance.class, ClassType.create(javax.sql.DataSource.class)),
+                        isDefault ? AnnotationInstance.builder(Default.class).build()
+                                : AnnotationInstance.builder(DataSource.class).add("value", name).build())
+                .checkActive(JimmerDataSourceActivation.checkActive(name));
+        if (isDefault) {
+            bean.addQualifier(Default.class).priority(10);
+        } else {
+            bean.addQualifier().annotation(DataSource.class).addValue("value", name).done().priority(5);
+        }
+        return bean.done();
+    }
 
-                configurator.addQualifier().annotation(DataSource.class).addValue("value", dataSourceName).done();
-            }
+    @BuildStep(onlyIf = JavaEnabled.class)
+    void startJSqlClients(ServiceRegistrar serviceRegistrar, List<JdbcDataSourceBuildItem> dataSources) {
+        for (JdbcDataSourceBuildItem dataSource : dataSources) {
+            String dataSourceName = dataSource.getName();
+            serviceRegistrar.forService(List.of("io.quarkiverse.jimmer.sql-client", dataSourceName))
+                    .atPhase(Phase.INIT)
+                    .require(ArcContainer.class)
+                    .after(JimmerDataSourceActivation.class.getName())
+                    .afterBuildItem(JdbcDataSourceSchemaReadyBuildItem.class)
+                    .before("io.quarkus.arc.startup-event")
+                    .onStart((ctx, container) -> {
+                        InjectableInstance<JSqlClient> injectableInstance = container.select(JSqlClient.class,
+                                AgroalDataSourceUtil.qualifier(dataSourceName));
+                        if (!injectableInstance.isResolvable()) {
+                            return;
+                        }
+                        var handle = injectableInstance.getHandle();
+                        InjectableBean<?> bean = handle.getBean();
+                        if (bean.getKind() == InjectableBean.Kind.SYNTHETIC && bean.isActive()) {
+                            ClientProxy.unwrap(handle.get());
+                        }
+                    });
+        }
+    }
 
-            syntheticBeanBuildItemBuildProducer.produce(configurator.done());
+    @BuildStep(onlyIf = KotlinEnabled.class)
+    void startKSqlClients(ServiceRegistrar serviceRegistrar, List<JdbcDataSourceBuildItem> dataSources) {
+        for (JdbcDataSourceBuildItem dataSource : dataSources) {
+            String dataSourceName = dataSource.getName();
+            serviceRegistrar.forService(List.of("io.quarkiverse.jimmer.sql-client", dataSourceName))
+                    .atPhase(Phase.INIT)
+                    .require(ArcContainer.class)
+                    .after(JimmerDataSourceActivation.class.getName())
+                    .afterBuildItem(JdbcDataSourceSchemaReadyBuildItem.class)
+                    .before("io.quarkus.arc.startup-event")
+                    .onStart((ctx, container) -> {
+                        InjectableInstance<KSqlClient> injectableInstance = container.select(KSqlClient.class,
+                                AgroalDataSourceUtil.qualifier(dataSourceName));
+                        if (!injectableInstance.isResolvable()) {
+                            return;
+                        }
+                        var handle = injectableInstance.getHandle();
+                        InjectableBean<KSqlClient> bean = handle.getBean();
+                        if (bean.getKind() == InjectableBean.Kind.SYNTHETIC && bean.isActive()) {
+                            ClientProxy.unwrap(handle.get());
+                        }
+                    });
         }
     }
 

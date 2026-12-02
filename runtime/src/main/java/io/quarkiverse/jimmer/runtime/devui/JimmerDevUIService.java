@@ -79,7 +79,7 @@ public class JimmerDevUIService {
         Map<String, Object> result = snapshot.summary();
         result.put("configured", known ? configured(selectedName) : Map.of());
         result.put("actual", null);
-        result.put("actualDetail", "Actual settings are available after the application initializes this client.");
+        result.put("actualDetail", "Actual settings are available once a CDI client instance exists.");
         if (snapshot.instance() != null) {
             // Only Jimmer's own implementations have known read-only getters. Do not invoke arbitrary custom clients.
             JSqlClientImplementor client = nativeClient(snapshot.instance());
@@ -145,7 +145,7 @@ public class JimmerDevUIService {
             }
             InjectableBean<?> bean = clients.getHandle().getBean();
             if (!bean.checkActive().value()) {
-                return new Snapshot(summary(name, false, "inactive", "Jimmer or its datasource is inactive."), null);
+                return new Snapshot(summary(name, false, "inactive", "The SQL client is inactive."), null);
             }
             if (bean.getScope() != ApplicationScoped.class && bean.getScope() != Singleton.class) {
                 return new Snapshot(
@@ -159,7 +159,7 @@ public class JimmerDevUIService {
             // The single-argument Context.get only returns an existing instance; no CreationalContext is supplied.
             Object instance = context.get(bean);
             return new Snapshot(summary(name, true, instance == null ? "uninitialized" : "initialized",
-                    instance == null ? "No initialized CDI client exists; application use will initialize it."
+                    instance == null ? "The CDI client instance has not been created."
                             : "An initialized CDI client exists."),
                     instance);
         } catch (RuntimeException exception) {
@@ -182,7 +182,7 @@ public class JimmerDevUIService {
         var runtime = runtimeConfig.dataSources().get(name);
         var buildTime = buildTimeConfig.dataSources().get(name);
         if (runtime != null) {
-            result.put("active", runtime.active().map(value -> value ? "true" : "false").orElse("auto"));
+            result.put("active", runtime.active());
             result.put("dialect", runtime.dialect().orElse("auto"));
             result.put("mutationTransactionRequired", runtime.mutationTransactionRequired());
         }
