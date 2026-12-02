@@ -18,8 +18,10 @@ import jakarta.enterprise.inject.spi.Bean;
 import jakarta.enterprise.inject.spi.BeanManager;
 import jakarta.enterprise.util.TypeLiteral;
 
+import org.babyfish.jimmer.sql.cache.CacheOperator;
 import org.jetbrains.annotations.Nullable;
 
+import io.quarkiverse.jimmer.runtime.cache.impl.ManagedTransactionCacheOperator;
 import io.quarkus.agroal.DataSource;
 import io.quarkus.agroal.DataSource.DataSourceLiteral;
 import io.quarkus.arc.ArcContainer;
@@ -29,7 +31,7 @@ import io.quarkus.arc.impl.InstanceImpl;
 import io.quarkus.datasource.common.runtime.DataSourceUtil;
 
 /**
- * Datasource-aware CDI bean lookup context for Jimmer SQL clients and SPI providers.
+ * Datasource-aware CDI bean lookup for Jimmer SQL clients and their plugins.
  */
 public final class SqlClientBeans {
 
@@ -41,7 +43,7 @@ public final class SqlClientBeans {
 
     private final DataSourceLiteral dataSourceQualifier;
 
-    private final Consumer<Runnable> dependentConsumer;
+    private final Consumer<Runnable> registerCleanup;
 
     SqlClientBeans(ArcContainer container, @Nullable String dataSourceName) {
         this(container, dataSourceName, ignored -> {
@@ -51,12 +53,12 @@ public final class SqlClientBeans {
     SqlClientBeans(
             ArcContainer container,
             @Nullable String dataSourceName,
-            Consumer<Runnable> dependentConsumer) {
+            Consumer<Runnable> registerCleanup) {
         this.container = Objects.requireNonNull(container, "container must not be null");
         this.beanManager = container.beanManager();
         this.dataSourceName = dataSourceName != null ? dataSourceName : DataSourceUtil.DEFAULT_DATASOURCE_NAME;
         this.dataSourceQualifier = new DataSourceLiteral(this.dataSourceName);
-        this.dependentConsumer = Objects.requireNonNull(dependentConsumer, "dependentConsumer must not be null");
+        this.registerCleanup = Objects.requireNonNull(registerCleanup, "registerCleanup must not be null");
     }
 
     String dataSourceName() {
@@ -115,7 +117,7 @@ public final class SqlClientBeans {
         Object instance = handle.isAvailable() ? handle.get() : null;
         if (expectedType.isInstance(instance)) {
             if (handle.getBean().getScope() == Dependent.class) {
-                dependentConsumer.accept(handle::destroy);
+                registerCleanup.accept(handle::destroy);
             }
             return expectedType.cast(instance);
         }
@@ -132,10 +134,15 @@ public final class SqlClientBeans {
         throw new IllegalStateException(message);
     }
 
-    <T> @Nullable T resolve(Class<T> type, Annotation... candidateQualifiers) {
+    @Nullable
+    CacheOperator resolveCacheOperator() {
         Map<Bean<?>, Annotation> matchedQualifiers = new LinkedHashMap<>();
+        // Accept both @Default and the explicitly named default datasource.
+        List<? extends Annotation> candidateQualifiers = DataSourceUtil.isDefault(dataSourceName)
+                ? List.of(dataSourceQualifier, Default.Literal.INSTANCE)
+                : List.of(dataSourceQualifier);
         for (Annotation qualifier : candidateQualifiers) {
-            for (Bean<?> bean : beanManager.getBeans(type, qualifier)) {
+            for (Bean<?> bean : beanManager.getBeans(CacheOperator.class, qualifier)) {
                 if (!(bean instanceof InjectableBean<?> injectable && injectable.isSuppressed())) {
                     matchedQualifiers.putIfAbsent(bean, qualifier);
                 }
@@ -143,7 +150,10 @@ public final class SqlClientBeans {
         }
         // Resolve the combined qualifier sets through ArC, then instantiate only the winner.
         Bean<?> selected = beanManager.resolve(matchedQualifiers.keySet());
-        return selected != null ? select(type, matchedQualifiers.get(selected)) : null;
+        if (selected instanceof InjectableBean<?> bean && ManagedTransactionCacheOperator.isDefaultOperator(bean)) {
+            return ManagedTransactionCacheOperator.acquire(container, bean, registerCleanup);
+        }
+        return selected != null ? select(CacheOperator.class, matchedQualifiers.get(selected)) : null;
     }
 
     private <T> @Nullable T optional(Type requiredType) {
@@ -160,7 +170,7 @@ public final class SqlClientBeans {
         try {
             T value = instance.get();
             if (value != null && instance.hasDependentInstances()) {
-                dependentConsumer.accept(instance::destroy);
+                registerCleanup.accept(instance::destroy);
             } else {
                 instance.destroy();
             }
@@ -184,7 +194,7 @@ public final class SqlClientBeans {
                 T value = handle.get();
                 if (value != null) {
                     if (bean.getScope() == Dependent.class) {
-                        dependentConsumer.accept(handle::destroy);
+                        registerCleanup.accept(handle::destroy);
                     }
                     destination.add(value);
                 }
